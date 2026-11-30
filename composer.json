@@ -26,8 +26,8 @@
       "phpbb/phpbb": ">=3.3.0,<3.4.0@dev"
     },
     "version-check": {
-      "host": "www.avathar.be",
-      "directory": "/versioncheck",
+      "host": "raw.githubusercontent.com",
+      "directory": "/avatharbe/bbguild/main/contrib",
       "filename": "bbguild.json",
       "ssl": true
     }
