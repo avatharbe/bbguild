@@ -56,7 +56,7 @@ class fake_player_module_container
 }
 
 // What/why: same as fake_module_dispatcher in the UCP test — phpBB's
-// append_sid() (called for UA_FINDRANK/UA_FINDCLASSRACE and elsewhere)
+// append_sid() (called for the form action and other ACP links)
 // unconditionally calls $phpbb_dispatcher->trigger_event(); without this
 // stand-in that fatals on a null method call.
 class fake_player_module_dispatcher
@@ -178,6 +178,14 @@ class player_module_test extends TestCase
 			->disableOriginalConstructor()->getMock();
 		$asset_resolver->method('resolve_portrait_url')->willReturn('');
 
+		// The rank and class/race lookup URLs come from the controller helper
+		// (#397); main() normally sets it, but this test skips main().
+		$helper = $this->getMockBuilder(\phpbb\controller\helper::class)
+			->disableOriginalConstructor()->getMock();
+		$helper->method('route')->willReturnCallback(function ($route) {
+			return '/app.php/' . $route;
+		});
+
 		// player_id always resolves to 0 (add mode, via
 		// hidden_player_id/URI_NAMEID) regardless of $default; only the
 		// guild_id request var is driven by this test's own parameter, so
@@ -213,6 +221,7 @@ class player_module_test extends TestCase
 		$this->set_prop($m, 'bbguild_ext_manager', $ext_manager);
 		$this->set_prop($m, 'bbguild_game_registry', null);
 		$this->set_prop($m, 'asset_resolver', $asset_resolver);
+		$this->set_prop($m, 'helper', $helper);
 		$this->set_prop($m, 'bb_players_table', 'bb_players');
 		$this->set_prop($m, 'bb_ranks_table', 'bb_ranks');
 		$this->set_prop($m, 'bb_classes_table', 'bb_classes');
@@ -252,7 +261,8 @@ class player_module_test extends TestCase
 		$this->assertSame('ACP_MM_ADDPLAYER', $m->page_title);
 		$this->assertArrayHasKey('S_JOINDATE_DAY_OPTIONS', $template->vars);
 		$this->assertStringContainsString('<option value="1"', $template->vars['S_JOINDATE_DAY_OPTIONS']);
-		$this->assertArrayHasKey('UA_FINDRANK', $template->vars);
+		$this->assertSame('/app.php/avathar_bbguild_02', $template->vars['U_FINDRANK']);
+		$this->assertSame('/app.php/avathar_bbguild_04', $template->vars['U_FINDCLASSRACE']);
 		$this->assertSame('eu', $template->vars['REGION']);
 		$this->assertSame('Europe', $template->vars['REGIONNAME']);
 	}

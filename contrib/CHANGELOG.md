@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2.2.0 (unreleased)
+  - [FIX] ACP add/edit player: changing the guild reloads its ranks, and changing the game reloads its races and classes again. The form called scripts from the old bbDKP layout that no longer exist; it now uses the extension's own lookup routes. The unused faction lookup in the race form is removed (#397)
   - [FIX] ACP and player page templates escape the values they put into JavaScript; translations with an apostrophe no longer break the ACP form alerts (#396)
   - [CHG] The version check reads `contrib/bbguild.json` from this repository on GitHub instead of avathar.be; the file is updated in each release commit (#394)
   - [FIX] ACP game editor: saving factions, roles, races, classes, specs and game settings, and resetting or deleting a game, now check the form key; deleting a faction, role, race, class or spec from its link asks for confirmation first (#395)
