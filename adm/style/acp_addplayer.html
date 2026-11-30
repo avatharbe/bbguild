@@ -297,9 +297,14 @@
     }
 
 
-    /* ajax function to find rank */
-
+    /* ajax lookups: ranks of the selected guild, races and classes of the selected game (#397) */
     var xmlhttp;
+
+    function bbguild_lookup_url(base, param, value)
+    {
+        return base + (base.indexOf('?') === -1 ? '?' : '&') + param + '=' + encodeURIComponent(value);
+    }
+
     function GetRank(guildid)
     {
         xmlhttp = GetXmlHttpObject();
@@ -308,37 +313,25 @@
             alert("{{ lang('ALERT_OLDBROWSER')|escape('js') }}");
             return;
         }
-        var strURL="{{ UA_FINDRANK }}&guild="+guildid;
-        xmlhttp.onreadystatechange=stateChanged;
-        xmlhttp.open("GET", strURL, true);
-        // send to server
+        xmlhttp.onreadystatechange = stateChanged;
+        xmlhttp.open("GET", bbguild_lookup_url("{{ U_FINDRANK|escape('js') }}", 'guild_id', guildid), true);
         xmlhttp.send(null);
     }
-
 
     /* called from GetRank when state changed */
     function stateChanged()
     {
-        if (xmlhttp.readyState==4) //request complete
+        if (xmlhttp.readyState == 4)
         {
             if (xmlhttp.status == 200)
             {
-                //remove select options
                 var rsel = document.getElementById('player_rank_id');
                 rsel.options.length = 0;
 
-                //receive xml
-                xmlDoc=xmlhttp.responseXML;
-
-                var root = xmlDoc.getElementsByTagName('ranklist')[0];
-                var ranks = root.getElementsByTagName("rank")
+                var ranks = JSON.parse(xmlhttp.responseText);
                 for (var i = 0; i < ranks.length; i++)
                 {
-                    var rank = ranks[i];
-                    var rankid = rank.getElementsByTagName("rank_id")[0].firstChild.nodeValue;
-                    var rankname = rank.getElementsByTagName("rank_name")[0].firstChild.nodeValue;
-                    // add the options
-                    rsel.options[i] = new Option(rankname,rankid, true, false);
+                    rsel.options[i] = new Option(ranks[i].rank_name, ranks[i].rank_id, true, false);
                 }
             }
             else
@@ -348,8 +341,6 @@
         }
     }
 
-
-    /* ajax function to find class and race array based on game */
     function GetClassRace(game_id)
     {
         xmlhttp = GetXmlHttpObject();
@@ -358,69 +349,40 @@
             alert("{{ lang('ALERT_OLDBROWSER')|escape('js') }}");
             return;
         }
-        var strURL="{{ UA_FINDCLASSRACE }}&game_id="+game_id;
-        xmlhttp.onreadystatechange=classracestateChanged;
-        xmlhttp.open("GET", strURL, true);
-        // send to server
+        xmlhttp.onreadystatechange = classracestateChanged;
+        xmlhttp.open("GET", bbguild_lookup_url("{{ U_FINDCLASSRACE|escape('js') }}", 'game_id', game_id), true);
         xmlhttp.send(null);
     }
-
-
 
     /* called from GetClassRace when state changed */
     function classracestateChanged()
     {
-        if (xmlhttp.readyState==4) //request complete
+        if (xmlhttp.readyState == 4)
         {
             if (xmlhttp.status == 200)
             {
-                //receive xml
-                xmlDoc=xmlhttp.responseXML;
-                var racelist = xmlDoc.getElementsByTagName('racelist')[0];
-                var classlist = xmlDoc.getElementsByTagName("classlist")[0];
+                var data = JSON.parse(xmlhttp.responseText);
 
-                var species = racelist.getElementsByTagName("race");
-                var classes = classlist.getElementsByTagName("class");
-
-                //now modify html : first remove old select options
                 var rsel = document.getElementById('player_race_id');
                 rsel.options.length = 0;
-
-
-                for (var i = 0; i < species.length; i++)
+                for (var i = 0; i < data.races.length; i++)
                 {
-                    var spec = species[i];
-                    var raceid = spec.getElementsByTagName("race_id")[0].firstChild.nodeValue;
-                    var racename = spec.getElementsByTagName("race_name")[0].firstChild.nodeValue;
-                    // add the options
-                    rsel.options[i] = new Option(racename,raceid, true, false);
+                    rsel.options[i] = new Option(data.races[i].race_name, data.races[i].race_id, true, false);
                 }
 
                 var csel = document.getElementById('player_class_id');
                 csel.options.length = 0;
-
-
-                for (var j = 0; j < classes.length; j++)
+                for (var j = 0; j < data.classes.length; j++)
                 {
-
-                    var cla = classes[j];
-                    var classid = cla.getElementsByTagName("class_id")[0].firstChild.nodeValue;
-                    var classname = cla.getElementsByTagName("class_name")[0].firstChild.nodeValue;
-                    // add the options
-                    csel.options[j] = new Option(classname,classid, true, false);
+                    csel.options[j] = new Option(data.classes[j].class_name, data.classes[j].class_id, true, false);
                 }
-
-
-
             }
             else
             {
-                alert("xx {{ lang('ALERT_AJAX')|escape('js') }}:\n" + xmlhttp.statusText);
+                alert("{{ lang('ALERT_AJAX')|escape('js') }}:\n" + xmlhttp.statusText);
             }
         }
     }
-
-
 
     // ]]>
 </script>

@@ -1299,8 +1299,8 @@ class player_module
 				'LA_ALERT_AJAX'            => $this->user->lang['ALERT_AJAX'],
 				'LA_ALERT_OLDBROWSER'      => $this->user->lang['ALERT_OLDBROWSER'],
 				'LA_MSG_NAME_EMPTY'        => $this->user->lang['FV_REQUIRED_NAME'],
-				'UA_FINDRANK'              => append_sid($phpbb_admin_path . "style/dkp/findrank.$phpEx"),
-				'UA_FINDCLASSRACE'         => append_sid($phpbb_admin_path . "style/dkp/findclassrace.$phpEx"),
+				'U_FINDRANK'               => $this->helper->route('avathar_bbguild_02', array(), false),
+				'U_FINDCLASSRACE'          => $this->helper->route('avathar_bbguild_04', array(), false),
 				'S_ADD'                    => $S_ADD)
 		);
 	}
