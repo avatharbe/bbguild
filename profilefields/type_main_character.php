@@ -25,6 +25,9 @@ class type_main_character extends type_base
 	/** @var \phpbb\controller\helper */
 	protected $helper;
 
+	/** @var \phpbb\auth\auth */
+	protected $auth;
+
 	/** @var string */
 	protected $players_table;
 
@@ -43,6 +46,7 @@ class type_main_character extends type_base
 		\phpbb\user $user,
 		\phpbb\db\driver\driver_interface $db,
 		\phpbb\controller\helper $helper,
+		\phpbb\auth\auth $auth,
 		$players_table,
 		$classes_table,
 		$races_table,
@@ -52,6 +56,7 @@ class type_main_character extends type_base
 		parent::__construct($request, $template, $user);
 		$this->db = $db;
 		$this->helper = $helper;
+		$this->auth = $auth;
 		$this->players_table = $players_table;
 		$this->classes_table = $classes_table;
 		$this->races_table = $races_table;
@@ -219,12 +224,30 @@ class type_main_character extends type_base
 	}
 
 	/**
-	 * The user whose profile is being viewed or edited: ACP user management
-	 * passes it as ?u=, in the UCP it is the current user.
+	 * The user whose profile is being viewed or edited. Only an administrator
+	 * with a_user editing a user in the ACP may name another user (?u=);
+	 * everywhere else it is the current user, so the request cannot be used
+	 * to claim someone else's character.
 	 */
 	protected function get_profile_user_id()
 	{
-		$user_id = (int) $this->request->variable('u', 0);
-		return $user_id ?: (int) $this->user->data['user_id'];
+		if ($this->in_acp() && $this->auth->acl_get('a_user'))
+		{
+			$user_id = (int) $this->request->variable('u', 0);
+			if ($user_id > 0)
+			{
+				return $user_id;
+			}
+		}
+
+		return (int) $this->user->data['user_id'];
+	}
+
+	/**
+	 * Whether the request is being served by the ACP.
+	 */
+	protected function in_acp()
+	{
+		return defined('IN_ADMIN');
 	}
 }

@@ -14,19 +14,37 @@ use PHPUnit\Framework\TestCase;
 
 class type_main_character_test extends TestCase
 {
-	private function make_type(?array $row, int $profile_user_id = 2): type_main_character
+	private function make_type(?array $row, int $profile_user_id = 2, int $request_u = 0, bool $acp = false, bool $a_user = false, ?array &$blocks = null, array $rows = []): type_main_character
 	{
 		$request = $this->createMock(\phpbb\request\request::class);
-		$request->method('variable')->willReturn(0);
+		$request->method('variable')->willReturnCallback(function ($name, $default) use ($request_u) {
+			return $name === 'u' ? $request_u : $default;
+		});
+		$request->method('is_set')->willReturn(false);
+		$blocks = [];
 		$template = $this->createMock(\phpbb\template\template::class);
+		$template->method('assign_block_vars')->willReturnCallback(function ($name, $vars) use (&$blocks) {
+			$blocks[] = [$name, $vars];
+		});
+		$auth = $this->createMock(\phpbb\auth\auth::class);
+		$auth->method('acl_get')->willReturn($a_user);
 
 		$user = $this->createMock(\phpbb\user::class);
 		$user->data = ['user_id' => $profile_user_id];
 		$user->lang_name = 'en';
+		$user->profile_fields = ['pf_main' => 8];
+		$user->method('lang')->willReturnArgument(0);
 
 		$db = $this->createMock(\phpbb\db\driver\driver_interface::class);
 		$db->method('sql_query')->willReturn(true);
-		$db->method('sql_fetchrow')->willReturn($row ?? false);
+		if ($rows)
+		{
+			$db->method('sql_fetchrow')->willReturnOnConsecutiveCalls(...array_merge($rows, [false]));
+		}
+		else
+		{
+			$db->method('sql_fetchrow')->willReturn($row ?? false);
+		}
 		$db->method('sql_escape')->willReturnArgument(0);
 
 		$helper = $this->createMock(\phpbb\controller\helper::class);
@@ -34,8 +52,21 @@ class type_main_character_test extends TestCase
 			return '/guild/' . $params['guild_id'] . '/player/' . $params['player_id'];
 		});
 
-		return new type_main_character($request, $template, $user, $db, $helper,
-			'phpbb_bb_players', 'phpbb_bb_classes', 'phpbb_bb_races', 'phpbb_bb_language');
+		return new class($request, $template, $user, $db, $helper, $auth,
+			'phpbb_bb_players', 'phpbb_bb_classes', 'phpbb_bb_races', 'phpbb_bb_language', $acp) extends type_main_character {
+			private $acp;
+
+			public function __construct($request, $template, $user, $db, $helper, $auth, $p, $c, $r, $l, $acp)
+			{
+				parent::__construct($request, $template, $user, $db, $helper, $auth, $p, $c, $r, $l);
+				$this->acp = $acp;
+			}
+
+			protected function in_acp()
+			{
+				return $this->acp;
+			}
+		};
 	}
 
 	private function player_row(string $name = 'Xeenia'): array
@@ -111,5 +142,47 @@ class type_main_character_test extends TestCase
 	{
 		$out = $this->make_type($this->player_row('<b>X</b>'))->get_profile_value(7, []);
 		$this->assertStringNotContainsString('<b>X</b>', $out);
+	}
+
+	public function test_ucp_ignores_u_parameter()
+	{
+		// Current user 2 names user 3 via ?u=3 outside the ACP; user 3's character must not be accepted.
+		$type = $this->make_type(['phpbb_user_id' => 3], 2, 3, false, true);
+		$v = 7;
+		$this->assertSame('BBGUILD_MAIN_CHAR_INVALID', $type->validate_profile_field($v, []));
+	}
+
+	public function test_acp_without_a_user_ignores_u_parameter()
+	{
+		$type = $this->make_type(['phpbb_user_id' => 3], 2, 3, true, false);
+		$v = 7;
+		$this->assertSame('BBGUILD_MAIN_CHAR_INVALID', $type->validate_profile_field($v, []));
+	}
+
+	public function test_acp_admin_uses_u_parameter()
+	{
+		$type = $this->make_type(['phpbb_user_id' => 3], 2, 3, true, true);
+		$v = 7;
+		$this->assertFalse($type->validate_profile_field($v, []));
+	}
+
+	public function test_generate_field_lists_own_characters()
+	{
+		$blocks = [];
+		$type = $this->make_type(null, 2, 0, false, false, $blocks, [
+			['player_id' => '7', 'player_name' => 'Xeenia'],
+			['player_id' => '8', 'player_name' => 'Zed'],
+		]);
+		$type->generate_field(['field_ident' => 'main', 'field_default_value' => 0]);
+
+		$options = array_values(array_filter($blocks, function ($b) { return $b[0] === 'main_character.options'; }));
+		$this->assertCount(3, $options);
+		$this->assertSame(0, $options[0][1]['PLAYER_ID']);
+		$this->assertSame('BBGUILD_MAIN_CHAR_NONE', $options[0][1]['NAME']);
+		$this->assertFalse($options[0][1]['S_SELECTED']);
+		$this->assertSame('Xeenia', $options[1][1]['NAME']);
+		$this->assertFalse($options[1][1]['S_SELECTED']);
+		$this->assertSame('Zed', $options[2][1]['NAME']);
+		$this->assertTrue($options[2][1]['S_SELECTED']);
 	}
 }

@@ -306,6 +306,7 @@ services:
             - '@user'
             - '@dbal.conn'
             - '@controller.helper'
+            - '@auth'
             - '%avathar.bbguild.tables.bb_players%'
             - '%avathar.bbguild.tables.bb_classes%'
             - '%avathar.bbguild.tables.bb_races%'
