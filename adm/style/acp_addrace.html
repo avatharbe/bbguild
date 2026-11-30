@@ -80,13 +80,13 @@
     {
         if (document.getElementById('racename').value.length < 2)
         {
-            alert('{{ MSG_NAME_EMPTY }}');
+            alert('{{ MSG_NAME_EMPTY|escape('js') }}');
             return false;
         }
 
         if (document.getElementById('race_id').value.length < 1 )
         {
-            alert('{{ MSG_RACE_EMPTY }}');
+            alert('{{ MSG_RACE_EMPTY|escape('js') }}');
             return false;
         }
 
