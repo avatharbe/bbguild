@@ -298,3 +298,17 @@ services:
             - '%avathar.bbguild.tables.bb_guild%'
         tags:
             - { name: event.listener }
+    avathar.bbguild.profilefields.type.main_character:
+        class: avathar\bbguild\profilefields\type_main_character
+        arguments:
+            - '@request'
+            - '@template'
+            - '@user'
+            - '@dbal.conn'
+            - '@controller.helper'
+            - '%avathar.bbguild.tables.bb_players%'
+            - '%avathar.bbguild.tables.bb_classes%'
+            - '%avathar.bbguild.tables.bb_races%'
+            - '%avathar.bbguild.tables.bb_language%'
+        tags:
+            - { name: profilefield.type }

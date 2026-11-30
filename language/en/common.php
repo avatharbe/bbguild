@@ -352,5 +352,12 @@ bbDKP (c) 2008, 2009 Sajaki, Malfate, Kapli, Hroar',
 	'BBGUILD_REQUIRES_GD'			=> 'This extension requires the GD PHP extension to be loaded.',
 	'BBGUILD_REQUIRES_CURL'			=> 'This extension requires the cURL PHP extension to be loaded.',
 
+	// Main character profile field
+	'FIELD_MAIN_CHARACTER'			=> 'Main character',
+	'BBGUILD_MAIN_CHAR'				=> 'Main character',
+	'BBGUILD_MAIN_CHAR_EXPLAIN'		=> 'Choose your main game character from the characters you have claimed in bbGuild.',
+	'BBGUILD_MAIN_CHAR_NONE'		=> 'None',
+	'BBGUILD_MAIN_CHAR_INVALID'		=> 'The selected main character is not one of your characters.',
+
 	)
 );
