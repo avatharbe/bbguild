@@ -490,6 +490,31 @@ class admin_games
 		$save_spec_add = $this->request->is_set_post('addspec');
 		$save_spec_edit = $this->request->is_set_post('editspec');
 
+		// Everything that writes must come from the game editor's own forms (#395)
+		if ($save_faction_add || $save_faction_edit || $save_role_add || $save_role_edit || $save_race_or_class
+			|| $update_race_or_class || $save_spec_add || $save_spec_edit || $gamereset || $gamedelete || $gamesettings)
+		{
+			if (!check_form_key('avathar/bbguild'))
+			{
+				trigger_error($this->language->lang('FORM_INVALID') . $this->link, E_USER_WARNING);
+			}
+		}
+
+		// Deletes started from a link are confirmed first; confirm_box() carries its own key (#395)
+		if ($racedelete || $classdelete || $specdelete || $action == 'deleterole' || $action == 'deletefaction')
+		{
+			if (!confirm_box(true))
+			{
+				// Shows the confirmation page and exits; "No" comes back here with false
+				confirm_box(false, $this->language->lang('CONFIRM_OPERATION'), build_hidden_fields(array(
+					constants::URI_GAME => $editgame->game_id,
+				)));
+
+				$racedelete = $classdelete = $specdelete = false;
+				$action = '';
+			}
+		}
+
 		if ($save_faction_add || $save_faction_edit)
 		{
 			$this->SaveFaction($editgame, $save_faction_add);
