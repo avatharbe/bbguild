@@ -123,7 +123,7 @@
     {
         game = gameid;
         xmlhttp = GetXmlHttpObject();
-        var strURL="{{ U_FACTION }}&game_id="+gameid;
+        var strURL="{{ U_FACTION|escape('js') }}&game_id="+gameid;
         xmlhttp.onreadystatechange=stateChanged;
         xmlhttp.open("GET", strURL, true);
         // send to server

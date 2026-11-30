@@ -70,7 +70,7 @@
                 </dl>
                 <fieldset class="quick" style="float: {{ S_CONTENT_FLOW_END }};">
                     {{ S_FORM_TOKEN }}
-                    <input type="submit" name="{{ ACTION_PARAM }}" value="{{ lang('ACP_PORTAL_ADD_TAB') }}" onclick="this.form.elements['{{ ACTION_PARAM }}'].value = (document.getElementById('edit_tab_id').value == '0') ? 'add_tab' : 'edit_tab';" class="button1" />
+                    <input type="submit" name="{{ ACTION_PARAM }}" value="{{ lang('ACP_PORTAL_ADD_TAB') }}" onclick="this.form.elements['{{ ACTION_PARAM|escape('js') }}'].value = (document.getElementById('edit_tab_id').value == '0') ? 'add_tab' : 'edit_tab';" class="button1" />
                 </fieldset>
             </form>
         </fieldset>
@@ -98,14 +98,14 @@
                         <td>{{ module_row.MODULE_ID }}</td>
                         <td><a href="{{ module_row.U_CONFIGURE }}">{{ module_row.MODULE_NAME }}</a></td>
                         <td>
-                            <select onchange="if(this.value != {{ module_row.MODULE_COLUMN }}) window.location='{{ module_row.U_MOVE_COLUMN }}&amp;target_column='+this.value;">
+                            <select data-column="{{ module_row.MODULE_COLUMN }}" data-url="{{ module_row.U_MOVE_COLUMN }}" onchange="if (this.value != this.dataset.column) window.location = this.dataset.url + '&amp;target_column=' + this.value;">
                                 {% for column_option in module_row.column_option %}
                                 <option value="{{ column_option.VALUE }}"{% if column_option.SELECTED %} selected="selected"{% endif %}>{{ column_option.LABEL }}</option>
                                 {% endfor %}
                             </select>
                         </td>
                         <td>
-                            <select onchange="window.location='{{ module_row.U_MOVE_TAB }}&amp;target_tab='+this.value;">
+                            <select data-url="{{ module_row.U_MOVE_TAB }}" onchange="window.location = this.dataset.url + '&amp;target_tab=' + this.value;">
                                 {% for tab_option in module_row.tab_option %}
                                 <option value="{{ tab_option.VALUE }}"{% if tab_option.SELECTED %} selected="selected"{% endif %}>{{ tab_option.LABEL }}</option>
                                 {% endfor %}

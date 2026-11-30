@@ -51,7 +51,7 @@
                 <div class="player-detail-portrait">
                     {% if S_HAS_ARMORY %}<a href="{{ PLAYER_ARMORY_URL }}" target="_blank" rel="noopener">{% endif %}
                     {% if S_HAS_PORTRAIT %}
-                    <img src="{{ PLAYER_PORTRAIT }}" alt="{{ PLAYER_NAME }}" onerror="this.onerror=null;{% if PLAYER_CLASS_IMAGE %}this.src='{{ PLAYER_CLASS_IMAGE }}';{% else %}this.style.display='none';{% endif %}" />
+                    <img src="{{ PLAYER_PORTRAIT }}" alt="{{ PLAYER_NAME }}"{% if PLAYER_CLASS_IMAGE %} data-fallback="{{ PLAYER_CLASS_IMAGE }}"{% endif %} onerror="this.onerror=null; if (this.dataset.fallback) { this.src = this.dataset.fallback; } else { this.style.display = 'none'; }" />
                     {% elseif PLAYER_CLASS_IMAGE %}
                     <img src="{{ PLAYER_CLASS_IMAGE }}" alt="{{ PLAYER_CLASS }}" />
                     {% endif %}

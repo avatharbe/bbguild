@@ -42,7 +42,7 @@
     {
         if (document.getElementById('factionname').value.length < 2)
         {
-            alert('{{ MSG_NAME_EMPTY }}');
+            alert('{{ MSG_NAME_EMPTY|escape('js') }}');
             return false;
         }
         return true;

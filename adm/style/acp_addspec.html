@@ -6,7 +6,7 @@
     {
         if (document.getElementById('spec_name').value.length < 2)
         {
-            alert('{{ MSG_NAME_EMPTY }}');
+            alert('{{ MSG_NAME_EMPTY|escape('js') }}');
             return false;
         }
         return true;
