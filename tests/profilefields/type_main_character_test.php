@@ -64,25 +64,29 @@ class type_main_character_test extends TestCase
 
 	public function test_validate_accepts_zero()
 	{
-		$this->assertFalse($this->make_type(null)->validate_profile_field($v = 0, []));
+		$v = 0;
+		$this->assertFalse($this->make_type(null)->validate_profile_field($v, []));
 	}
 
 	public function test_validate_accepts_own_character()
 	{
 		$type = $this->make_type(['phpbb_user_id' => 2], 2);
-		$this->assertFalse($type->validate_profile_field($v = 7, []));
+		$v = 7;
+		$this->assertFalse($type->validate_profile_field($v, []));
 	}
 
 	public function test_validate_rejects_other_users_character()
 	{
 		$type = $this->make_type(['phpbb_user_id' => 3], 2);
-		$this->assertSame('BBGUILD_MAIN_CHAR_INVALID', $type->validate_profile_field($v = 7, []));
+		$v = 7;
+		$this->assertSame('BBGUILD_MAIN_CHAR_INVALID', $type->validate_profile_field($v, []));
 	}
 
 	public function test_validate_rejects_unknown_player()
 	{
 		$type = $this->make_type(null, 2);
-		$this->assertSame('BBGUILD_MAIN_CHAR_INVALID', $type->validate_profile_field($v = 7, []));
+		$v = 7;
+		$this->assertSame('BBGUILD_MAIN_CHAR_INVALID', $type->validate_profile_field($v, []));
 	}
 
 	public function test_profile_value_null_for_zero()
