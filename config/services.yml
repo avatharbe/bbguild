@@ -313,3 +313,16 @@ services:
             - '%avathar.bbguild.tables.bb_language%'
         tags:
             - { name: profilefield.type }
+    avathar.bbguild.main_character_resolver:
+        class: avathar\bbguild\model\player\main_character_resolver
+        arguments:
+            - '@dbal.conn'
+            - '%avathar.bbguild.tables.bb_players%'
+            - '%avathar.bbguild.tables.bb_guild%'
+            - '%avathar.bbguild.tables.bb_ranks%'
+            - '%avathar.bbguild.tables.bb_classes%'
+            - '%avathar.bbguild.tables.bb_races%'
+            - '%avathar.bbguild.tables.bb_factions%'
+            - '%avathar.bbguild.tables.bb_language%'
+            - '%tables.profile_fields_data%'
+            - '@config'
