@@ -24,6 +24,9 @@ class ext extends base
 	const MIN_PHP_VERSION = '8.1.0';
 	const MIN_PHPBB_VERSION = '3.3.0';
 
+	/** Profile field type service of the "Main character" field (#231, #368) */
+	const MAIN_CHARACTER_FIELD_TYPE = 'avathar.bbguild.profilefields.type.main_character';
+
 	/**
 	 * Check whether or not the extension can be enabled.
 	 *
@@ -95,6 +98,15 @@ class ext extends base
 			return 'children_disabled';
 		}
 
+		if ($old_state === 'children_disabled')
+		{
+			// The field type service disappears with the extension: phpBB
+			// would fail on every page that loads an active field of it.
+			$this->container->get('profilefields.manager')->disable_profilefields(self::MAIN_CHARACTER_FIELD_TYPE);
+
+			return 'profilefields_disabled';
+		}
+
 		return parent::disable_step($old_state);
 	}
 
@@ -115,6 +127,36 @@ class ext extends base
 	{
 		ini_set('max_execution_time', 300);
 
-		return parent::enable_step($old_state);
+		if ($old_state === 'profilefields_enable')
+		{
+			// Re-activate the fields disable_step() deactivated.
+			$this->container->get('profilefields.manager')->enable_profilefields(self::MAIN_CHARACTER_FIELD_TYPE);
+
+			return false;
+		}
+
+		$state = parent::enable_step($old_state);
+
+		// Migrations done: one more step for the profile fields.
+		return $state === false ? 'profilefields_enable' : $state;
+	}
+
+	/**
+	 * Remove the "Main character" profile fields before the migrations
+	 * are reverted.
+	 *
+	 * @param mixed $old_state
+	 * @return mixed
+	 */
+	public function purge_step($old_state)
+	{
+		if ($old_state === false)
+		{
+			$this->container->get('profilefields.manager')->purge_profilefields(self::MAIN_CHARACTER_FIELD_TYPE);
+
+			return 'profilefields_purged';
+		}
+
+		return parent::purge_step($old_state);
 	}
 }

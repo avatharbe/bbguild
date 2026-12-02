@@ -48,6 +48,7 @@ class roster_test extends TestCase
 		return new roster(
 			$db, $template, $user, $config, $cache, $ext_manager, $bbguild_log, $bbguild_util,
 			$pagination, $request, $path_helper, $helper, $game_registry, $asset_resolver, $dispatcher,
+			new \avathar\bbguild\model\admin\game_image_resolver($path_helper, $game_registry),
 			'bb_players', 'bb_ranks', 'bb_classes', 'bb_races', 'bb_language', 'bb_guild', 'bb_factions', 'bb_games'
 		);
 	}

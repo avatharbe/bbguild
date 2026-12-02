@@ -1,0 +1,71 @@
+<style>
+  .wow { background:#14100c; padding:16px; border-radius:8px; font:13px/1.45 "Trebuchet MS", Verdana, Arial, sans-serif; color:#d8cfbf; }
+  .post { display:flex; gap:16px; background:linear-gradient(#1c1712,#120e0a); border:1px solid #3a2e20; border-radius:6px; padding:12px; }
+  .prof { width:180px; text-align:center; position:relative; }
+  .frame { position:relative; width:110px; height:110px; margin:0 auto 6px; border:3px solid #c9a24a; border-radius:6px; background:linear-gradient(135deg,#2c5a7a,#9fc3d6); box-shadow:0 0 0 2px #5a4320, 0 0 12px rgba(201,162,74,.35); display:flex; align-items:center; justify-content:center; color:#fff; font-size:11px; }
+  .frame .lvl { position:absolute; right:-14px; bottom:-14px; width:34px; height:34px; border-radius:50%; background:radial-gradient(#2a2a2a,#0b0b0b); border:3px solid #c9a24a; color:#ffd200; font:bold 13px/28px Arial; }
+  .uname { color:#a335ee; font-weight:bold; font-size:15px; margin-top:8px; }
+  .rank { color:#8b8070; font-size:11px; }
+  .char { margin-top:6px; padding-top:6px; border-top:1px solid #3a2e20; cursor:help; }
+  .cname { color:#fff; font-weight:bold; } .guild { color:#9d9d9d; }
+  .monk { color:#00ff98; }
+  .ach { color:#d8cfbf; font-size:12px; } .ach b { color:#ffd200; }
+  .icons { margin-top:4px; } .ico { display:inline-block; width:20px; height:20px; border:1px solid #c9a24a; border-radius:3px; background:#2f6f3e; color:#fff; font:bold 10px/20px Arial; } .ico.c { background:#00a86b; }
+  .posts { color:#8b8070; font-size:11px; margin-top:6px; }
+  .body { flex:1; } .body h4 { margin:0 0 2px; color:#f8b700; font-size:15px; } .meta { font-size:11px; color:#8b8070; margin-bottom:10px; }
+  .tip { position:absolute; left:170px; top:150px; width:270px; text-align:left; background:#070d1c; border:1px solid #4a5a7a; border-radius:4px; padding:10px 12px; box-shadow:0 4px 14px rgba(0,0,0,.6); font-family:Verdana, Arial; font-size:12px; color:#fff; z-index:5; }
+  .tip .t1 { font-size:14px; font-weight:bold; } .tip .muted { color:#9d9d9d; } .tip .gold { color:#ffd100; }
+  .tip .gear { margin-top:6px; border-top:1px solid #2a3550; padding-top:6px; }
+  .q4 { color:#a335ee; } .q3 { color:#0070dd; }
+  .tip .links { margin-top:8px; font-size:11px; } .tip .links a { color:#3fc7eb; }
+  .caption { font-size:12px; color:#666; margin:10px 2px 0; }
+</style>
+
+<h2>PBWoW3 mini-profile with the main character, WoW-forum style</h2>
+<p class="subtitle">Layout from PBWoW3 (profile on the left, framed avatar, level in the ring). The two lines under the name follow the official WoW forums. Hovering the character shows the card on the right (bbTips tooltip style, gear lines are real Wowhead tooltips).</p>
+
+<div class="wow">
+  <div class="post">
+    <div class="prof">
+      <div class="frame">character render<span class="lvl">80</span></div>
+      <div class="uname">Sajaki</div>
+      <div class="rank">Developer</div>
+      <div class="char">
+        <div><span class="cname">Xeenia</span> <span class="guild">&lt;Avathar&gt;</span></div>
+        <div><span class="monk">80 Pandaren Monk</span> &nbsp; <span class="ach"><b>30540</b></span></div>
+        <div class="icons"><span class="ico">R</span> <span class="ico c">C</span></div>
+      </div>
+      <div class="posts">Posts: 2697</div>
+
+      <div class="tip">
+        <div class="t1 monk">Xeenia</div>
+        <div class="muted">the Patient</div>
+        <div>Level 80 Pandaren Monk</div>
+        <div class="monk">Mistweaver</div>
+        <div class="gold">&lt;Avathar&gt; <span class="muted">— Officer</span></div>
+        <div class="muted">Argent Dawn (EU) · Alliance</div>
+        <div>Item level <b class="gold">612</b> · Achievements <b class="gold">30540</b></div>
+        <div class="gear">
+          <div class="q4">Crown of the Celestial Grove</div>
+          <div class="q4">Staff of the Jade Serpent</div>
+          <div class="q3">Mistweaver's Wraps</div>
+          <div class="muted">… hover an item for its Wowhead tooltip</div>
+        </div>
+        <div class="links"><a href="#">Character page</a> · <a href="#">Armory</a></div>
+      </div>
+    </div>
+
+    <div class="body">
+      <h4>Re: Recent Topics 3.0.13</h4>
+      <div class="meta">by Sajaki » 30 Nov 2026 10:31</div>
+      <p>Thanks, the page jump works again on our board.</p>
+    </div>
+  </div>
+</div>
+
+<p class="caption">Mini-profile: character render as avatar (#369), level in PBWoW3's ring, name + &lt;guild&gt;, "level race class" in class colour + achievement points, race and class icons. Hover card: title, spec, guild rank, realm and faction, item level, a few gear items, links to the character page and armory. Dummy data.</p>
+
+<div class="options" style="margin-top:14px">
+  <div class="option" data-choice="ok" onclick="toggleSelect(this)"><div class="letter">✓</div><div class="content"><h3>This direction is right</h3><p>Fine-tune details next</p></div></div>
+  <div class="option" data-choice="less" onclick="toggleSelect(this)"><div class="letter">−</div><div class="content"><h3>Too much</h3><p>Drop the icons row or the hover card</p></div></div>
+</div>

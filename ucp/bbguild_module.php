@@ -293,6 +293,24 @@ class bbguild_module
 					}
 				}
 
+				if ($this->request->is_set_post('set_main'))
+				{
+					if (!check_form_key('avathar/bbguild'))
+					{
+						trigger_error('FORM_INVALID');
+					}
+					$main_service = $phpbb_container->get('avathar.bbguild.main_character_service');
+					$main_player_id = (int) $this->request->variable('main_player_id', 0);
+					if (!$main_service->set_main((int) $this->user->data['user_id'], $main_player_id))
+					{
+						trigger_error($this->user->lang['BBGUILD_MAIN_CHAR_INVALID'], E_USER_WARNING);
+					}
+
+					meta_refresh(2, $this->u_action);
+					$message = $this->user->lang['BBGUILD_MAIN_SET'] . '<br /><br />' . sprintf($this->user->lang['RETURN_UCP'], '<a href="' . $this->u_action . '">', '</a>');
+					trigger_error($message);
+				}
+
 				if ($submit)
 				{
 					if (!check_form_key('avathar/bbguild'))
@@ -383,6 +401,7 @@ class bbguild_module
 						'S_SHOW'                => $show,
 						'S_SHOW_BUTTONS'        => $show_buttons,
 						'S_CAN_UNCLAIM'         => $this->auth->acl_get('u_charclaim'),
+						'BBGUILD_MAIN_PLAYER_ID' => $phpbb_container->get('avathar.bbguild.main_character_service')->get_effective_main((int) $this->user->data['user_id']),
 						'U_ACTION'              => $this->u_action,
 					)
 				);

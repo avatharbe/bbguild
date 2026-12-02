@@ -191,7 +191,35 @@ This section is the **public API contract** for the bbGuild extension. These are
 
 ---
 
-### 1.13 Template Events Fired
+### 1.13 `avathar.bbguild.main_character_display`
+
+**What this event is for:** Fires once per member main character as it is shown next to a post (viewtopic) or on the profile page, after the character's template vars have been built but before they are assigned. Lets a game plugin add vars (for example a class colour) or turn the character card on.
+
+- **Placement:** `event/main_character_listener.php::build_vars()`
+- **Since:** 2.2.0
+- **Arguments:**
+  - `player_row` (array) - The character row (player, class, race, guild and faction fields). Also carries `page_player_ids` (int[]): every main-character `player_id` resolved for this page (on the profile page just the one), so a plugin can batch its own lookups.
+  - `tpl_ary` (array) - The template vars (`S_BBGUILD_CHAR`, `BBGUILD_CHAR_NAME`, `U_BBGUILD_CHAR`, `S_BBGUILD_CHAR_CARD`, ...). Writable. `U_BBGUILD_CHAR` is empty and `S_BBGUILD_CHAR_CARD` false for viewers without `u_bbguild`; this is enforced after the event.
+  - `context` (string) - `'viewtopic'` or `'profile'`
+- **Known listeners:** none
+
+---
+
+### 1.14 `avathar.bbguild.main_character_changed`
+
+**What this event is for:** Fires when a member's effective main character changes: through "Set as main" in the UCP character list, by saving a different value in the UCP profile form, or when an administrator changes it in ACP user editing. The value is already stored in the profile field when the event fires. Never fires for a save that leaves the character unchanged. Claiming, unclaiming, ACP reassignment and deleting characters do not fire it either: the effective main is recomputed on display. A game plugin can listen to update, for example, the forum avatar.
+
+- **Placement:** `model/player/main_character_service.php::fire()`
+- **Since:** 2.2.0
+- **Arguments:**
+  - `user_id` (int) - The forum user
+  - `old_player_id` (int) - The effective main character before the change (0 if the member had none)
+  - `new_player_id` (int) - The new main character
+- **Known listeners:** none
+
+---
+
+### 1.15 Template Events Fired
 
 In addition to the PHP events above, bbGuild fires a handful of template events directly in its Twig templates. A sibling extension hooks into these the same way phpBB core template events work — by dropping a file at `styles/all/template/event/<event_name>.html` — no PHP code required.
 

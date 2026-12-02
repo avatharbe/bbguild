@@ -42,6 +42,15 @@
                 <td>{{ players_row.REALM }}</td>
                 <td>
                     <a href="{{ players_row.U_EDIT }}">{{ lang('EDIT') }}</a>
+                    {% if players_row.PLAYER_ID == BBGUILD_MAIN_PLAYER_ID %}
+                    <strong>{{ lang('BBGUILD_IS_MAIN') }}</strong>
+                    {% else %}
+                    <form method="post" action="{{ U_ACTION }}" style="display:inline;">
+                        <input type="hidden" name="main_player_id" value="{{ players_row.PLAYER_ID }}" />
+                        {{ S_FORM_TOKEN }}
+                        <input type="submit" name="set_main" value="{{ lang('BBGUILD_SET_MAIN') }}" class="button2" />
+                    </form>
+                    {% endif %}
                     {% if S_CAN_UNCLAIM %}
                     <form method="post" action="{{ U_ACTION }}" style="display:inline;">
                         <input type="hidden" name="unclaim_player_id" value="{{ players_row.PLAYER_ID }}" />

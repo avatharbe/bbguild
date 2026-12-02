@@ -1,0 +1,9 @@
+{% if S_BBGUILD_PROFILE_CHAR %}
+<div class="bbguild-char bbguild-char-profile">
+	<div class="bbguild-char-name">{% if U_BBGUILD_PROFILE_CHAR %}<a href="{{ U_BBGUILD_PROFILE_CHAR }}"{% if S_BBGUILD_PROFILE_CHAR_CARD %} data-bbguild-card="{{ BBGUILD_PROFILE_CHAR_PLAYER_ID }}"{% endif %}>{{ BBGUILD_PROFILE_CHAR_NAME }}</a>{% else %}<span{% if S_BBGUILD_PROFILE_CHAR_CARD %} data-bbguild-card="{{ BBGUILD_PROFILE_CHAR_PLAYER_ID }}"{% endif %}>{{ BBGUILD_PROFILE_CHAR_NAME }}</span>{% endif %}{% if BBGUILD_PROFILE_CHAR_GUILD %} <span class="bbguild-char-guild">&lt;{{ BBGUILD_PROFILE_CHAR_GUILD }}&gt;</span>{% endif %}</div>
+	<div class="bbguild-char-info"><span class="bbguild-char-class"{% if BBGUILD_PROFILE_CHAR_CLASS_COLOUR %} style="color: {{ BBGUILD_PROFILE_CHAR_CLASS_COLOUR|e('html_attr') }}"{% endif %}>{% if BBGUILD_PROFILE_CHAR_LEVEL %}{{ BBGUILD_PROFILE_CHAR_LEVEL }} {% endif %}{{ BBGUILD_PROFILE_CHAR_RACE }} {{ BBGUILD_PROFILE_CHAR_CLASS }}</span>{% if BBGUILD_PROFILE_CHAR_ACHIEVEMENTS %} <span class="bbguild-char-ach">{{ BBGUILD_PROFILE_CHAR_ACHIEVEMENTS }}</span>{% endif %}</div>
+{% if BBGUILD_PROFILE_CHAR_RACE_ICON or BBGUILD_PROFILE_CHAR_CLASS_ICON or BBGUILD_PROFILE_CHAR_FACTION_ICON %}
+	<div class="bbguild-char-icons">{% if BBGUILD_PROFILE_CHAR_RACE_ICON %}<img src="{{ BBGUILD_PROFILE_CHAR_RACE_ICON|e('html_attr') }}" alt="" width="20" height="20" />{% endif %}{% if BBGUILD_PROFILE_CHAR_CLASS_ICON %} <img src="{{ BBGUILD_PROFILE_CHAR_CLASS_ICON|e('html_attr') }}" alt="" width="20" height="20" />{% endif %}{% if BBGUILD_PROFILE_CHAR_FACTION_ICON %} <img src="{{ BBGUILD_PROFILE_CHAR_FACTION_ICON|e('html_attr') }}" alt="" width="20" height="20" />{% endif %}</div>
+{% endif %}
+</div>
+{% endif %}

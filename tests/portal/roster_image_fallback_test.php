@@ -43,6 +43,11 @@ class roster_image_fallback_test extends TestCase
 		// Bypass the wide constructor; image resolution touches no
 		// dependency beyond $phpbb_root_path.
 		$this->roster = (new \ReflectionClass(roster::class))->newInstanceWithoutConstructor();
+		$path_helper = $this->getMockBuilder(\phpbb\path_helper::class)->disableOriginalConstructor()->getMock();
+		$registry = $this->getMockBuilder(\avathar\bbguild\model\games\game_registry::class)->disableOriginalConstructor()->getMock();
+		$prop = new \ReflectionProperty(roster::class, 'image_resolver');
+		$prop->setAccessible(true);
+		$prop->setValue($this->roster, new \avathar\bbguild\model\admin\game_image_resolver($path_helper, $registry));
 
 		// tests/portal → tests → bbguild → avathar → ext → board root
 		global $phpbb_root_path;
