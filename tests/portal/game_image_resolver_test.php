@@ -61,7 +61,7 @@ class game_image_resolver_test extends TestCase
 
 	public function test_images_path_uses_provider_path()
 	{
-		$provider = $this->getMockBuilder(\avathar\bbguild\model\games\game_interface::class)->getMock();
+		$provider = $this->getMockBuilder(\avathar\bbguild\model\games\game_provider_interface::class)->getMock();
 		$provider->method('get_images_path')->willReturn('/var/www/ext/avathar/bbguildwow/images/');
 		$this->assertSame('./ext/avathar/bbguildwow/images/', $this->make($provider)->get_game_images_path('wow'));
 	}
