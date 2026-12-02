@@ -359,7 +359,7 @@ bbDKP (c) 2008, 2009 Sajaki, Malfate, Kapli, Hroar',
 	'BBGUILD_SET_MAIN'				=> 'Set as main',
 	'BBGUILD_IS_MAIN'				=> 'Main character',
 	'BBGUILD_MAIN_SET'				=> 'Your main character has been changed.',
-	'BBGUILD_MAIN_CHAR_NONE'		=> 'None',
+	'BBGUILD_MAIN_CHAR_NONE'		=> 'Default (first claimed character)',
 	'BBGUILD_MAIN_CHAR_INVALID'		=> 'The selected main character is not one of your characters.',
 
 	)

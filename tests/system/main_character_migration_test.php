@@ -35,6 +35,8 @@ class main_character_migration_test extends TestCase
 		$this->assertSame(1, $data['field_show_profile']);
 		$this->assertSame(0, $data['field_show_on_ml']);
 		$this->assertSame(0, $data['field_show_on_reg']);
+		// PMs would show the stored value, not the effective main character.
+		$this->assertSame(0, $data['field_show_on_pm']);
 		$this->assertSame(0, $data['field_hide']);
 		$this->assertSame(0, $data['field_no_view']);
 		$this->assertSame(1, $data['field_active']);

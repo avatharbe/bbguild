@@ -36,7 +36,7 @@ class release_2_2_0_main_character extends \phpbb\db\migration\profilefield_base
 		'field_required'		=> 0,
 		'field_show_novalue'	=> 0,
 		'field_show_on_reg'		=> 0,
-		'field_show_on_pm'		=> 1,
+		'field_show_on_pm'		=> 0,
 		'field_show_on_vt'		=> 1,
 		'field_show_on_ml'		=> 0,
 		'field_show_profile'	=> 1,

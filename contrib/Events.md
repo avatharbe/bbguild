@@ -207,7 +207,7 @@ This section is the **public API contract** for the bbGuild extension. These are
 
 ### 1.14 `avathar.bbguild.main_character_changed`
 
-**What this event is for:** Fires when a member's effective main character changes: through "Set as main" in the UCP character list, by saving a different value in the UCP profile form, or when an administrator changes it in ACP user editing. The value is already stored in the profile field when the event fires. Never fires for a save that leaves the character unchanged. A game plugin can listen to update, for example, the forum avatar.
+**What this event is for:** Fires when a member's effective main character changes: through "Set as main" in the UCP character list, by saving a different value in the UCP profile form, or when an administrator changes it in ACP user editing. The value is already stored in the profile field when the event fires. Never fires for a save that leaves the character unchanged. Claiming, unclaiming, ACP reassignment and deleting characters do not fire it either: the effective main is recomputed on display. A game plugin can listen to update, for example, the forum avatar.
 
 - **Placement:** `model/player/main_character_service.php::fire()`
 - **Since:** 2.2.0
