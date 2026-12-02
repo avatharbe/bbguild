@@ -59,12 +59,21 @@ class main_character_templates_test extends TestCase
 		}
 	}
 
-	public function test_no_template_touches_pbwow_avatars(): void
+	public function test_no_template_sets_pbwow_avatars(): void
 	{
 		foreach ($this->templates() as $rel)
 		{
-			$this->assertStringNotContainsString('S_PBWOW_AVATARS', $this->read($rel), $rel);
+			$this->assertDoesNotMatchRegularExpression('/(DEFINE|set)\s+[\$]?S_PBWOW_AVATARS/i', $this->read($rel), $rel);
 		}
+	}
+
+	public function test_pbwow3_icons_frame_skipped_when_pbwow_renders_its_own(): void
+	{
+		$src = $this->read('pbwow3/template/event/viewtopic_body_avatar_before.html');
+		$open = strpos($src, '{% if postrow.S_BBGUILD_CHAR and not S_PBWOW_AVATARS %}');
+		$this->assertNotFalse($open);
+		$this->assertLessThan(strpos($src, 'icons-frame'), $open);
+		$this->assertSame(1, substr_count($src, 'icons-frame'));
 	}
 
 	public function test_card_trigger_only_inside_card_flag(): void
@@ -114,7 +123,7 @@ class main_character_templates_test extends TestCase
 		{
 			$this->assertStringContainsString($cls, $src);
 		}
-		$this->assertLessThan(strpos($src, 'icons-frame'), strpos($src, '{% if postrow.S_BBGUILD_CHAR %}'));
+		$this->assertLessThan(strpos($src, 'icons-frame'), strpos($src, '{% if postrow.S_BBGUILD_CHAR'));
 	}
 
 	public function test_faction_icon_slot_only_when_url_is_set(): void
@@ -134,12 +143,17 @@ class main_character_templates_test extends TestCase
 
 	public function test_avatar_wrapper_is_opened_and_closed_under_the_same_flag(): void
 	{
+		$flag = '{% if postrow.S_BBGUILD_CHAR and postrow.POSTER_AVATAR %}';
 		foreach (['all', 'pbwow3'] as $style)
 		{
 			$before = $this->read($style . '/template/event/viewtopic_body_avatar_before.html');
 			$after = trim($this->read($style . '/template/event/viewtopic_body_avatar_after.html'));
-			$this->assertStringContainsString('<span class="bbguild-avatar-wrap">', $before);
-			$this->assertSame('{% if postrow.S_BBGUILD_CHAR %}</span>{% endif %}', $after);
+			// Wrapper and level badge only around a real avatar, never floating.
+			$this->assertStringContainsString($flag . '<span class="bbguild-avatar-wrap">', $before, $style);
+			$this->assertSame(1, substr_count($before, 'bbguild-avatar-wrap'), $style);
+			$this->assertSame(1, substr_count($before, 'bbguild-char-level'), $style);
+			$this->assertLessThan(strpos($before, 'bbguild-char-level'), strpos($before, $flag), $style);
+			$this->assertSame($flag . '</span>{% endif %}', $after, $style);
 		}
 	}
 }
