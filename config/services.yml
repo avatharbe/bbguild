@@ -312,6 +312,8 @@ services:
             - '@dispatcher'
             - '@avathar.bbguild.main_character_resolver'
             - '@avathar.bbguild.game_image_resolver'
+            - '@avathar.bbguild.main_character_field'
+            - '@avathar.bbguild.profilefields.type.main_character'
         tags:
             - { name: event.listener }
     avathar.bbguild.profilefields.type.main_character:
@@ -327,6 +329,7 @@ services:
             - '%avathar.bbguild.tables.bb_classes%'
             - '%avathar.bbguild.tables.bb_races%'
             - '%avathar.bbguild.tables.bb_language%'
+            - '@config'
         tags:
             - { name: profilefield.type }
     avathar.bbguild.main_character_resolver:
@@ -342,6 +345,16 @@ services:
             - '%avathar.bbguild.tables.bb_language%'
             - '%tables.profile_fields_data%'
             - '@config'
+            - '@avathar.bbguild.main_character_field'
+    avathar.bbguild.main_character_field:
+        class: avathar\bbguild\model\player\main_character_field
+        arguments:
+            - '@dbal.conn'
+            - '@auth'
+            - '@config'
+            - '@user'
+            - '%tables.profile_fields%'
+            - '%tables.profile_fields_language%'
     avathar.bbguild.main_character_service:
         class: avathar\bbguild\model\player\main_character_service
         arguments:
@@ -351,6 +364,7 @@ services:
             - '@dispatcher'
             - '%avathar.bbguild.tables.bb_players%'
             - '%tables.profile_fields_data%'
+            - '@avathar.bbguild.main_character_field'
     avathar.bbguild.main_character_change_listener:
         class: avathar\bbguild\event\main_character_change_listener
         arguments:

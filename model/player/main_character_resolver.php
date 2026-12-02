@@ -21,6 +21,7 @@ class main_character_resolver
 	protected $language_table;
 	protected $profile_fields_data_table;
 	protected $config;
+	protected $field;
 
 	public function __construct(
 		\phpbb\db\driver\driver_interface $db,
@@ -32,7 +33,8 @@ class main_character_resolver
 		string $factions_table,
 		string $language_table,
 		string $profile_fields_data_table,
-		\phpbb\config\config $config
+		\phpbb\config\config $config,
+		main_character_field $field
 	)
 	{
 		$this->db = $db;
@@ -45,6 +47,16 @@ class main_character_resolver
 		$this->language_table = $language_table;
 		$this->profile_fields_data_table = $profile_fields_data_table;
 		$this->config = $config;
+		$this->field = $field;
+	}
+
+	/**
+	 * Language of the race and class names: the guild language, 'en' when unset.
+	 * The profile field type uses the same source.
+	 */
+	public static function language(\phpbb\config\config $config): string
+	{
+		return (string) ($config['bbguild_lang'] ?? '') ?: 'en';
 	}
 
 	/**
@@ -61,7 +73,13 @@ class main_character_resolver
 			return [];
 		}
 
-		$lang = $this->db->sql_escape((string) ($this->config['bbguild_lang'] ?? 'en'));
+		$lang = $this->db->sql_escape(self::language($this->config));
+
+		// An administrator may delete the profile field, which drops its
+		// column: then only the claimed characters count (first claimed).
+		$has_field = $this->field->exists();
+		$stored_select = $has_field ? 'pf.' . main_character_field::COLUMN . ' AS stored_main' : '0 AS stored_main';
+		$stored_join = $has_field ? ' LEFT JOIN ' . $this->profile_fields_data_table . ' pf ON (pf.user_id = p.phpbb_user_id)' : '';
 
 		$sql = 'SELECT p.player_id, p.phpbb_user_id AS user_id, p.game_id, p.player_name, p.player_level,
 				p.player_class_id, p.player_race_id, p.player_gender_id, p.player_spec_id, p.player_title,
@@ -71,7 +89,7 @@ class main_character_resolver
 				COALESCE(rl.name, rl_en.name) AS race_name,
 				r.image_male AS race_image_male, r.image_female AS race_image_female,
 				r.race_faction_id AS faction_id, f.faction_name,
-				pf.pf_bbguild_main_char AS stored_main
+				' . $stored_select . '
 			FROM ' . $this->players_table . ' p
 			LEFT JOIN ' . $this->guild_table . ' g ON (g.id = p.player_guild_id)
 			LEFT JOIN ' . $this->ranks_table . ' rk ON (rk.guild_id = p.player_guild_id AND rk.rank_id = p.player_rank_id)
@@ -81,8 +99,8 @@ class main_character_resolver
 			LEFT JOIN ' . $this->language_table . " cl ON (cl.attribute_id = p.player_class_id AND cl.game_id = p.game_id AND cl.attribute = 'class' AND cl.language = '" . $lang . "')
 			LEFT JOIN " . $this->language_table . " cl_en ON (cl_en.attribute_id = p.player_class_id AND cl_en.game_id = p.game_id AND cl_en.attribute = 'class' AND cl_en.language = 'en')
 			LEFT JOIN " . $this->language_table . " rl ON (rl.attribute_id = p.player_race_id AND rl.game_id = p.game_id AND rl.attribute = 'race' AND rl.language = '" . $lang . "')
-			LEFT JOIN " . $this->language_table . " rl_en ON (rl_en.attribute_id = p.player_race_id AND rl_en.game_id = p.game_id AND rl_en.attribute = 'race' AND rl_en.language = 'en')
-			LEFT JOIN " . $this->profile_fields_data_table . ' pf ON (pf.user_id = p.phpbb_user_id)
+			LEFT JOIN " . $this->language_table . " rl_en ON (rl_en.attribute_id = p.player_race_id AND rl_en.game_id = p.game_id AND rl_en.attribute = 'race' AND rl_en.language = 'en')"
+			. $stored_join . '
 			WHERE ' . $this->db->sql_in_set('p.phpbb_user_id', $user_ids) . '
 			ORDER BY p.phpbb_user_id, p.player_id';
 		$result = $this->db->sql_query($sql);

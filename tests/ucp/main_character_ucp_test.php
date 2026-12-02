@@ -106,6 +106,18 @@ class main_character_ucp_test extends TestCase
 		$this->assertSame([], $this->fired);
 	}
 
+	public function test_set_as_main_refused_when_field_was_deleted()
+	{
+		$this->service([4 => 7], [7, 9]);
+		$field = $this->createMock(\avathar\bbguild\model\player\main_character_field::class);
+		$field->method('exists')->willReturn(false);
+		$s = new main_character_service($this->db, $this->resolver, $this->manager, $this->dispatcher, 'phpbb_bb_players', 'phpbb_profile_fields_data', $field);
+		$this->manager->expects($this->never())->method('update_profile_field_data');
+
+		$this->assertFalse($s->set_main(4, 9));
+		$this->assertSame([], $this->fired);
+	}
+
 	public function test_set_as_main_on_current_main_fires_nothing()
 	{
 		$s = $this->service([4 => 7], [7]);

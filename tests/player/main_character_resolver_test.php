@@ -15,6 +15,7 @@ use PHPUnit\Framework\TestCase;
 class main_character_resolver_test extends TestCase
 {
 	private $queries = 0;
+	private $sql = [];
 
 	private function row(int $uid, int $pid, int $stored = 0, array $extra = []): array
 	{
@@ -29,20 +30,24 @@ class main_character_resolver_test extends TestCase
 		], $extra);
 	}
 
-	private function make(array $rows): main_character_resolver
+	private function make(array $rows, bool $field_exists = true, string $lang = 'en'): main_character_resolver
 	{
 		$this->queries = 0;
+		$this->sql = [];
 		$db = $this->createMock(\phpbb\db\driver\driver_interface::class);
-		$db->method('sql_query')->willReturnCallback(function () {
+		$db->method('sql_query')->willReturnCallback(function ($sql) {
 			$this->queries++;
+			$this->sql[] = $sql;
 			return true;
 		});
 		$db->method('sql_in_set')->willReturn('1=1');
 		$db->method('sql_escape')->willReturnArgument(0);
 		$db->method('sql_fetchrow')->willReturnOnConsecutiveCalls(...array_merge($rows, [false]));
-		$config = new \phpbb\config\config(['bbguild_lang' => 'en']);
+		$config = new \phpbb\config\config(['bbguild_lang' => $lang]);
+		$field = $this->createMock(\avathar\bbguild\model\player\main_character_field::class);
+		$field->method('exists')->willReturn($field_exists);
 
-		return new main_character_resolver($db, 'p', 'g', 'rk', 'c', 'r', 'f', 'l', 'pf', $config);
+		return new main_character_resolver($db, 'p', 'g', 'rk', 'c', 'r', 'f', 'l', 'pf', $config, $field);
 	}
 
 	public function test_empty_input_runs_no_query()
@@ -95,5 +100,37 @@ class main_character_resolver_test extends TestCase
 	{
 		$r = $this->make([$this->row(2, 7, 0, ['player_gender_id' => 1, 'race_image_female' => 'wow_pandaren_female'])]);
 		$this->assertSame('wow_pandaren_female', $r->resolve([2])[2]['race_image']);
+	}
+
+	public function test_deleted_field_resolves_first_claimed_without_the_column()
+	{
+		$r = $this->make([$this->row(2, 9, 0), $this->row(2, 7, 0)], false);
+		$this->assertSame(7, $r->resolve([2])[2]['player_id']);
+		$this->assertSame(1, $this->queries);
+		$this->assertStringNotContainsString('pf_bbguild_main_char', $this->sql[0]);
+		$this->assertStringNotContainsString(' pf ON', $this->sql[0]);
+	}
+
+	public function test_existing_field_reads_the_column()
+	{
+		$r = $this->make([$this->row(2, 7, 0)]);
+		$r->resolve([2]);
+		$this->assertStringContainsString('pf.pf_bbguild_main_char AS stored_main', $this->sql[0]);
+	}
+
+	public function test_no_profile_data_row_falls_back_to_first_claimed()
+	{
+		// LEFT JOIN without a profile_fields_data row yields NULL.
+		$r = $this->make([$this->row(2, 9, 0, ['stored_main' => null]), $this->row(2, 7, 0, ['stored_main' => null])]);
+		$this->assertSame(7, $r->resolve([2])[2]['player_id']);
+	}
+
+	public function test_language_falls_back_to_en_when_unset()
+	{
+		$r = $this->make([$this->row(2, 7)], true, '');
+		$r->resolve([2]);
+		$this->assertStringContainsString("cl.language = 'en'", $this->sql[0]);
+		$this->assertSame('en', main_character_resolver::language(new \phpbb\config\config([])));
+		$this->assertSame('de', main_character_resolver::language(new \phpbb\config\config(['bbguild_lang' => 'de'])));
 	}
 }

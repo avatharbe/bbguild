@@ -14,6 +14,9 @@ use PHPUnit\Framework\TestCase;
 
 class type_main_character_test extends TestCase
 {
+	private $queries = 0;
+	private $sql = [];
+
 	private function make_type(?array $row, int $profile_user_id = 2, int $request_u = 0, bool $acp = false, bool $a_user = false, ?array &$blocks = null, array $rows = []): type_main_character
 	{
 		$request = $this->createMock(\phpbb\request\request::class);
@@ -36,7 +39,13 @@ class type_main_character_test extends TestCase
 		$user->method('lang')->willReturnArgument(0);
 
 		$db = $this->createMock(\phpbb\db\driver\driver_interface::class);
-		$db->method('sql_query')->willReturn(true);
+		$this->queries = 0;
+		$this->sql = [];
+		$db->method('sql_query')->willReturnCallback(function ($sql) {
+			$this->queries++;
+			$this->sql[] = $sql;
+			return true;
+		});
 		if ($rows)
 		{
 			$db->method('sql_fetchrow')->willReturnOnConsecutiveCalls(...array_merge($rows, [false]));
@@ -53,12 +62,12 @@ class type_main_character_test extends TestCase
 		});
 
 		return new class($request, $template, $user, $db, $helper, $auth,
-			'phpbb_bb_players', 'phpbb_bb_classes', 'phpbb_bb_races', 'phpbb_bb_language', $acp) extends type_main_character {
+			'phpbb_bb_players', 'phpbb_bb_classes', 'phpbb_bb_races', 'phpbb_bb_language', new \phpbb\config\config(['bbguild_lang' => 'de']), $acp) extends type_main_character {
 			private $acp;
 
-			public function __construct($request, $template, $user, $db, $helper, $auth, $p, $c, $r, $l, $acp)
+			public function __construct($request, $template, $user, $db, $helper, $auth, $p, $c, $r, $l, $config, $acp)
 			{
-				parent::__construct($request, $template, $user, $db, $helper, $auth, $p, $c, $r, $l);
+				parent::__construct($request, $template, $user, $db, $helper, $auth, $p, $c, $r, $l, $config);
 				$this->acp = $acp;
 			}
 
@@ -179,10 +188,82 @@ class type_main_character_test extends TestCase
 		$this->assertCount(3, $options);
 		$this->assertSame(0, $options[0][1]['PLAYER_ID']);
 		$this->assertSame('BBGUILD_MAIN_CHAR_NONE', $options[0][1]['NAME']);
+		$lang = [];
+		include dirname(__DIR__, 2) . '/language/en/common.php';
+		$this->assertSame('Default (first claimed character)', $lang['BBGUILD_MAIN_CHAR_NONE']);
 		$this->assertFalse($options[0][1]['S_SELECTED']);
 		$this->assertSame('Xeenia', $options[1][1]['NAME']);
 		$this->assertFalse($options[1][1]['S_SELECTED']);
 		$this->assertSame('Zed', $options[2][1]['NAME']);
 		$this->assertTrue($options[2][1]['S_SELECTED']);
+	}
+
+	private function resolver_row(int $pid, string $name = 'Xeenia'): array
+	{
+		return array_merge($this->player_row($name), ['player_id' => $pid, 'player_guild_id' => 3, 'game_id' => 'wow', 'class_image' => 'x']);
+	}
+
+	public function test_primed_values_need_no_query()
+	{
+		$type = $this->make_type($this->player_row());
+		$type->prime([$this->resolver_row(7), $this->resolver_row(9, 'Zed')], true);
+		for ($i = 0; $i < 20; $i++)
+		{
+			$this->assertStringContainsString('Xeenia', $type->get_profile_value(7, []));
+			$this->assertStringContainsString('Zed', $type->get_profile_value('9', []));
+		}
+		$this->assertSame(0, $this->queries);
+	}
+
+	public function test_complete_priming_does_not_look_up_stale_values()
+	{
+		$type = $this->make_type($this->player_row());
+		$type->prime([$this->resolver_row(7)], true);
+		$this->assertNull($type->get_profile_value(55, []));
+		$this->assertSame(0, $this->queries);
+	}
+
+	public function test_unprimed_value_is_looked_up_once()
+	{
+		$type = $this->make_type($this->player_row());
+		$type->get_profile_value(7, []);
+		$type->get_profile_value(7, []);
+		$type->get_profile_value(7, []);
+		$this->assertSame(1, $this->queries);
+	}
+
+	public function test_unknown_value_is_looked_up_once()
+	{
+		$type = $this->make_type(null);
+		$this->assertNull($type->get_profile_value(7, []));
+		$this->assertNull($type->get_profile_value(7, []));
+		$this->assertSame(1, $this->queries);
+	}
+
+	public function test_lookup_uses_the_guild_language_like_the_resolver()
+	{
+		$type = $this->make_type($this->player_row());
+		$type->get_profile_value(7, []);
+		$this->assertStringContainsString("rl.language = 'de'", $this->sql[0]);
+		$this->assertStringContainsString("rl_en.language = 'en'", $this->sql[0]);
+	}
+
+	public function test_profile_value_does_not_double_encode()
+	{
+		$out = $this->make_type($this->player_row('A &amp; B'))->get_profile_value(7, []);
+		$this->assertStringContainsString('>A &amp; B</a>', $out);
+		$this->assertStringNotContainsString('&amp;amp;', $out);
+	}
+
+	public function test_default_option_values_are_zero_defaults()
+	{
+		$this->assertSame([
+			'field_length'			=> 0,
+			'field_minlen'			=> 0,
+			'field_maxlen'			=> 0,
+			'field_validation'		=> '',
+			'field_novalue'			=> 0,
+			'field_default_value'	=> 0,
+		], $this->make_type(null)->get_default_option_values());
 	}
 }

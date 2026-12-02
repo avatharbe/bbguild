@@ -23,6 +23,7 @@ class main_character_service
 	protected $dispatcher;
 	protected $players_table;
 	protected $profile_fields_data_table;
+	protected $field;
 
 	public function __construct(
 		driver_interface $db,
@@ -30,7 +31,8 @@ class main_character_service
 		manager $profilefields,
 		dispatcher_interface $dispatcher,
 		string $players_table,
-		string $profile_fields_data_table
+		string $profile_fields_data_table,
+		?main_character_field $field = null
 	)
 	{
 		$this->db = $db;
@@ -39,6 +41,7 @@ class main_character_service
 		$this->dispatcher = $dispatcher;
 		$this->players_table = $players_table;
 		$this->profile_fields_data_table = $profile_fields_data_table;
+		$this->field = $field;
 	}
 
 	/**
@@ -78,6 +81,12 @@ class main_character_service
 	 */
 	public function set_main(int $user_id, int $player_id): bool
 	{
+		// The administrator deleted the profile field: there is nowhere to store it.
+		if ($this->field !== null && !$this->field->exists())
+		{
+			return false;
+		}
+
 		if (!$this->owns($user_id, $player_id))
 		{
 			return false;

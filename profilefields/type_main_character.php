@@ -9,13 +9,14 @@
 
 namespace avathar\bbguild\profilefields;
 
+use avathar\bbguild\model\player\main_character_resolver;
 use phpbb\profilefields\type\type_base;
 
 /**
  * Custom profile field type: the member's main game character.
  *
- * Stores the bb_players.player_id (0 = none). Only characters claimed by
- * the profile's own user can be chosen.
+ * Stores the bb_players.player_id (0 = default: the first claimed
+ * character). Only characters claimed by the profile's own user can be chosen.
  */
 class type_main_character extends type_base
 {
@@ -40,6 +41,15 @@ class type_main_character extends type_base
 	/** @var string */
 	protected $language_table;
 
+	/** @var \phpbb\config\config */
+	protected $config;
+
+	/** @var array<int, array|false> player_id => display data (false = not found) */
+	protected $display_cache = [];
+
+	/** @var bool Whether the primed rows are all this page may show */
+	protected $primed_complete = false;
+
 	public function __construct(
 		\phpbb\request\request_interface $request,
 		\phpbb\template\template $template,
@@ -50,7 +60,8 @@ class type_main_character extends type_base
 		$players_table,
 		$classes_table,
 		$races_table,
-		$language_table
+		$language_table,
+		\phpbb\config\config $config
 	)
 	{
 		parent::__construct($request, $template, $user);
@@ -61,6 +72,33 @@ class type_main_character extends type_base
 		$this->classes_table = $classes_table;
 		$this->races_table = $races_table;
 		$this->language_table = $language_table;
+		$this->config = $config;
+	}
+
+	/**
+	 * Hand over character rows the page already loaded (from the main
+	 * character resolver), so get_profile_value() needs no query.
+	 *
+	 * @param array $rows     Rows with player_id, player_name, player_level,
+	 *                        player_guild_id, race_name, class_name
+	 * @param bool  $complete True when the rows are every character this
+	 *                        page may show (viewtopic): any other stored
+	 *                        value is stale, shows nothing and is not looked up
+	 */
+	public function prime(array $rows, $complete = false)
+	{
+		foreach ($rows as $row)
+		{
+			$this->display_cache[(int) $row['player_id']] = [
+				'player_name'		=> (string) $row['player_name'],
+				'player_level'		=> (int) $row['player_level'],
+				'player_guild_id'	=> (int) $row['player_guild_id'],
+				'race_name'			=> (string) ($row['race_name'] ?? ''),
+				'class_name'		=> (string) ($row['class_name'] ?? ''),
+			];
+		}
+
+		$this->primed_complete = $this->primed_complete || $complete;
 	}
 
 	public function get_name_short()
@@ -85,7 +123,14 @@ class type_main_character extends type_base
 
 	public function get_default_option_values()
 	{
-		return [];
+		return [
+			'field_length'			=> 0,
+			'field_minlen'			=> 0,
+			'field_maxlen'			=> 0,
+			'field_validation'		=> '',
+			'field_novalue'			=> 0,
+			'field_default_value'	=> 0,
+		];
 	}
 
 	public function get_default_field_value($field_data)
@@ -133,20 +178,7 @@ class type_main_character extends type_base
 			return null;
 		}
 
-		$lang = $this->db->sql_escape($this->user->lang_name ?: 'en');
-		$sql = 'SELECT p.player_name, p.player_level, p.player_guild_id,
-				COALESCE(rl.name, rl_en.name) AS race_name,
-				COALESCE(cl.name, cl_en.name) AS class_name
-			FROM ' . $this->players_table . ' p
-			LEFT JOIN ' . $this->language_table . " rl ON (rl.attribute_id = p.player_race_id AND rl.game_id = p.game_id AND rl.attribute = 'race' AND rl.language = '" . $lang . "')
-			LEFT JOIN " . $this->language_table . " rl_en ON (rl_en.attribute_id = p.player_race_id AND rl_en.game_id = p.game_id AND rl_en.attribute = 'race' AND rl_en.language = 'en')
-			LEFT JOIN " . $this->language_table . " cl ON (cl.attribute_id = p.player_class_id AND cl.game_id = p.game_id AND cl.attribute = 'class' AND cl.language = '" . $lang . "')
-			LEFT JOIN " . $this->language_table . " cl_en ON (cl_en.attribute_id = p.player_class_id AND cl_en.game_id = p.game_id AND cl_en.attribute = 'class' AND cl_en.language = 'en')
-			WHERE p.player_id = " . $player_id;
-		$result = $this->db->sql_query($sql);
-		$row = $this->db->sql_fetchrow($result);
-		$this->db->sql_freeresult($result);
-
+		$row = $this->get_display_data($player_id);
 		if (!$row)
 		{
 			return null;
@@ -163,8 +195,61 @@ class type_main_character extends type_base
 			(string) $row['class_name'],
 		], 'strlen')));
 
-		return '<a href="' . htmlspecialchars($url, ENT_QUOTES) . '">' . htmlspecialchars($row['player_name'], ENT_QUOTES)
-			. '</a>' . ($details !== '' ? ' (' . htmlspecialchars($details, ENT_QUOTES) . ')' : '');
+		return '<a href="' . $this->esc($url) . '">' . $this->esc($row['player_name'])
+			. '</a>' . ($details !== '' ? ' (' . $this->esc($details) . ')' : '');
+	}
+
+	/**
+	 * Display data of one character, memoised per player_id.
+	 *
+	 * @return array|false
+	 */
+	protected function get_display_data($player_id)
+	{
+		if (array_key_exists($player_id, $this->display_cache))
+		{
+			return $this->display_cache[$player_id];
+		}
+
+		if ($this->primed_complete)
+		{
+			return false;
+		}
+
+		// Same language source as the main character resolver.
+		$lang = $this->db->sql_escape(main_character_resolver::language($this->config));
+		$sql = 'SELECT p.player_id, p.player_name, p.player_level, p.player_guild_id,
+				COALESCE(rl.name, rl_en.name) AS race_name,
+				COALESCE(cl.name, cl_en.name) AS class_name
+			FROM ' . $this->players_table . ' p
+			LEFT JOIN ' . $this->language_table . " rl ON (rl.attribute_id = p.player_race_id AND rl.game_id = p.game_id AND rl.attribute = 'race' AND rl.language = '" . $lang . "')
+			LEFT JOIN " . $this->language_table . " rl_en ON (rl_en.attribute_id = p.player_race_id AND rl_en.game_id = p.game_id AND rl_en.attribute = 'race' AND rl_en.language = 'en')
+			LEFT JOIN " . $this->language_table . " cl ON (cl.attribute_id = p.player_class_id AND cl.game_id = p.game_id AND cl.attribute = 'class' AND cl.language = '" . $lang . "')
+			LEFT JOIN " . $this->language_table . " cl_en ON (cl_en.attribute_id = p.player_class_id AND cl_en.game_id = p.game_id AND cl_en.attribute = 'class' AND cl_en.language = 'en')
+			WHERE p.player_id = " . (int) $player_id;
+		$result = $this->db->sql_query($sql);
+		$row = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+
+		if (!$row)
+		{
+			$this->display_cache[$player_id] = false;
+			return false;
+		}
+
+		$row['player_id'] = $player_id;
+		$this->prime([$row]);
+
+		return $this->display_cache[$player_id];
+	}
+
+	/**
+	 * Escape without double-encoding values phpBB already stored
+	 * HTML-escaped (same as the main character listener).
+	 */
+	protected function esc($value)
+	{
+		return htmlspecialchars((string) $value, ENT_COMPAT, 'UTF-8', false);
 	}
 
 	public function get_profile_value_raw($field_value, $field_data)
