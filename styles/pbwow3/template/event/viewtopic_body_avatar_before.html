@@ -1,0 +1,8 @@
+{% if postrow.S_BBGUILD_CHAR %}
+<div class="icons-frame">
+	<div class="game-icon-a">{% if postrow.BBGUILD_CHAR_RACE_ICON %}<img src="{{ postrow.BBGUILD_CHAR_RACE_ICON|e('html_attr') }}" alt="" width="18" height="18" />{% endif %}</div>
+	<div class="game-icon-b">{% if postrow.BBGUILD_CHAR_CLASS_ICON %}<img src="{{ postrow.BBGUILD_CHAR_CLASS_ICON|e('html_attr') }}" alt="" width="18" height="18" />{% endif %}</div>
+	<div class="game-icon-c bbguild-faction-{{ postrow.BBGUILD_CHAR_FACTION_ID }}"></div>
+</div>
+{% if postrow.BBGUILD_CHAR_LEVEL %}<span class="bbguild-char-level">{{ postrow.BBGUILD_CHAR_LEVEL }}</span>{% endif %}
+{% endif %}
