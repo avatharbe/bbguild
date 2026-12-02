@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2.2.0 (unreleased)
+  - [NEW] Main character (#231, #368) — members can choose a main character (UCP character list "Set as main", or the "Main character" profile field); it shows next to their posts (PBWoW3 layout on PBWoW3, a simpler block on other styles) and on their profile; the data comes from the synced player table
+  - [NEW] Events `avathar.bbguild.main_character_display` and `avathar.bbguild.main_character_changed` for the main character (see `contrib/Events.md`)
   - [FIX] ACP add/edit player: changing the guild reloads its ranks, and changing the game reloads its races and classes again. The form called scripts from the old bbDKP layout that no longer exist; it now uses the extension's own lookup routes. The unused faction lookup in the race form is removed (#397)
   - [FIX] ACP and player page templates escape the values they put into JavaScript; translations with an apostrophe no longer break the ACP form alerts (#396)
   - [CHG] The version check reads `contrib/bbguild.json` from this repository on GitHub instead of avathar.be; the file is updated in each release commit (#394)
