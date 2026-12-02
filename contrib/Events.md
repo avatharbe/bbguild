@@ -201,7 +201,7 @@ This section is the **public API contract** for the bbGuild extension. These are
   - `player_row` (array) - The character row (player, class, race, guild and faction fields). Also carries `page_player_ids` (int[]): every main-character `player_id` resolved for this page (on the profile page just the one), so a plugin can batch its own lookups.
   - `tpl_ary` (array) - The template vars (`S_BBGUILD_CHAR`, `BBGUILD_CHAR_NAME`, `U_BBGUILD_CHAR`, `S_BBGUILD_CHAR_CARD`, ...). Writable. `U_BBGUILD_CHAR` is empty and `S_BBGUILD_CHAR_CARD` false for viewers without `u_bbguild`; this is enforced after the event.
   - `context` (string) - `'viewtopic'` or `'profile'`
-- **Known listeners:** none
+- **Known listeners:** `avathar/bbguildwow` (`on_display()` adds the class colour, achievement points, item level, render and faction icon, and turns the hover card on)
 
 ---
 
@@ -215,7 +215,7 @@ This section is the **public API contract** for the bbGuild extension. These are
   - `user_id` (int) - The forum user
   - `old_player_id` (int) - The effective main character before the change (0 if the member had none)
   - `new_player_id` (int) - The new main character
-- **Known listeners:** none
+- **Known listeners:** `avathar/bbguildwow` (`on_main_changed()` moves the character avatar to the new main when the member still uses it)
 
 ---
 
