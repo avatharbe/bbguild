@@ -191,7 +191,21 @@ This section is the **public API contract** for the bbGuild extension. These are
 
 ---
 
-### 1.13 Template Events Fired
+### 1.13 `avathar.bbguild.main_character_display`
+
+**What this event is for:** Fires once per member main character as it is shown next to a post (viewtopic) or on the profile page, after the character's template vars have been built but before they are assigned. Lets a game plugin add vars (for example a class colour) or turn the character card on.
+
+- **Placement:** `event/main_character_listener.php::build_vars()`
+- **Since:** 2.2.0
+- **Arguments:**
+  - `player_row` (array) - The character row (player, class, race, guild and faction fields). Also carries `page_player_ids` (int[]): every main-character `player_id` resolved for this page (on the profile page just the one), so a plugin can batch its own lookups.
+  - `tpl_ary` (array) - The template vars (`S_BBGUILD_CHAR`, `BBGUILD_CHAR_NAME`, `U_BBGUILD_CHAR`, `S_BBGUILD_CHAR_CARD`, ...). Writable. `U_BBGUILD_CHAR` is empty and `S_BBGUILD_CHAR_CARD` false for viewers without `u_bbguild`; this is enforced after the event.
+  - `context` (string) - `'viewtopic'` or `'profile'`
+- **Known listeners:** none
+
+---
+
+### 1.14 Template Events Fired
 
 In addition to the PHP events above, bbGuild fires a handful of template events directly in its Twig templates. A sibling extension hooks into these the same way phpBB core template events work — by dropping a file at `styles/all/template/event/<event_name>.html` — no PHP code required.
 

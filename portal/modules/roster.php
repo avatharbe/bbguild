@@ -13,6 +13,7 @@ namespace avathar\bbguild\portal\modules;
 
 use avathar\bbguild\model\admin\asset_url_resolver;
 use avathar\bbguild\model\admin\constants;
+use avathar\bbguild\model\admin\game_image_resolver;
 use avathar\bbguild\model\admin\log;
 use avathar\bbguild\model\admin\util;
 use avathar\bbguild\model\games\game_registry;
@@ -50,6 +51,7 @@ class roster extends module_base
 	protected game_registry $game_registry;
 	protected asset_url_resolver $asset_resolver;
 	protected dispatcher_interface $dispatcher;
+	protected game_image_resolver $image_resolver;
 	protected string $players_table;
 	protected string $ranks_table;
 	protected string $classes_table;
@@ -76,6 +78,7 @@ class roster extends module_base
 		game_registry $game_registry,
 		asset_url_resolver $asset_resolver,
 		dispatcher_interface $dispatcher,
+		game_image_resolver $image_resolver,
 		string $players_table,
 		string $ranks_table,
 		string $classes_table,
@@ -102,6 +105,7 @@ class roster extends module_base
 		$this->game_registry = $game_registry;
 		$this->asset_resolver = $asset_resolver;
 		$this->dispatcher = $dispatcher;
+		$this->image_resolver = $image_resolver;
 		$this->players_table = $players_table;
 		$this->ranks_table = $ranks_table;
 		$this->classes_table = $classes_table;
@@ -514,127 +518,24 @@ class roster extends module_base
 		return '';
 	}
 
-	/**
-	 * Ordered candidate paths for a class's roster image, relative to a
-	 * game's images/ directory.
-	 *
-	 * The grid's preferred asset is the large roster_classes/ artwork, but
-	 * the smaller class_images/ detail icon is a better fallback than a
-	 * broken image, and a game's <prefix>_unknown icon is better than
-	 * nothing at all. Plugins name every asset <game>_<thing>, so the
-	 * prefix of the class's own imagename identifies its unknown icon.
-	 *
-	 * @param string $imagename Class imagename as stored in the DB
-	 * @return list<string> Candidate paths, best first; empty if unusable
-	 */
 	protected function class_image_candidates(string $imagename): array
 	{
-		// DB-sourced value used in a path: keep the basename only.
-		$name = basename(trim($imagename));
-
-		if ($name === '' || $name === '.' || $name === '..')
-		{
-			return [];
-		}
-
-		$candidates = [
-			'roster_classes/' . $name . '.png',
-			'class_images/' . $name . '.png',
-		];
-
-		$pos = strpos($name, '_');
-
-		if ($pos !== false && $pos > 0)
-		{
-			$prefix = substr($name, 0, $pos);
-			$candidates[] = 'roster_classes/' . $prefix . '_unknown.png';
-			$candidates[] = 'class_images/' . $prefix . '_unknown.png';
-		}
-
-		return $candidates;
+		return $this->image_resolver->class_image_candidates($imagename);
 	}
 
-	/**
-	 * Ordered candidate paths for a character's own class/race image.
-	 *
-	 * Unlike class_image_candidates() the DB already stores a filename with
-	 * its extension here, and there is no second directory to fall back to
-	 * — so the only fallback is the game's unknown icon in the same
-	 * directory, which still beats a broken image.
-	 *
-	 * @param string $dir      Image directory, e.g. class_images
-	 * @param string $filename Filename as stored in the DB, with extension
-	 * @return list<string> Candidate paths, best first; empty if unusable
-	 */
 	protected function character_image_candidates(string $dir, string $filename): array
 	{
-		$name = basename(trim($filename));
-
-		if ($name === '' || $name === '.' || $name === '..')
-		{
-			return [];
-		}
-
-		$candidates = [$dir . '/' . $name];
-
-		$pos = strpos($name, '_');
-
-		if ($pos !== false && $pos > 0)
-		{
-			$candidates[] = $dir . '/' . substr($name, 0, $pos) . '_unknown.png';
-		}
-
-		return $candidates;
+		return $this->image_resolver->character_image_candidates($dir, $filename);
 	}
 
-	/**
-	 * First candidate that exists on disk, as a web URL.
-	 *
-	 * $ext_path_images is a web path, so it is re-anchored at its ext/
-	 * segment to test the file on disk — same approach as
-	 * resolve_portrait_with_fallback().
-	 *
-	 * @param string       $ext_path_images Web path to a game's images/
-	 * @param list<string> $rel_candidates  Paths relative to that directory
-	 * @return string Web URL of the first existing file, or ''
-	 */
 	protected function resolve_game_image(string $ext_path_images, array $rel_candidates): string
 	{
-		$pos = strpos($ext_path_images, 'ext/');
-
-		if ($pos === false)
-		{
-			return '';
-		}
-
-		global $phpbb_root_path;
-		$fs_base = $phpbb_root_path . substr($ext_path_images, $pos);
-
-		foreach ($rel_candidates as $candidate)
-		{
-			if (file_exists($fs_base . $candidate))
-			{
-				return $ext_path_images . $candidate;
-			}
-		}
-
-		return '';
+		return $this->image_resolver->resolve_game_image($ext_path_images, $rel_candidates);
 	}
 
 	protected function get_game_images_path(string $game_id): string
 	{
-		$web_root = $this->path_helper->get_web_root_path();
-		$provider = $this->game_registry->get($game_id);
-		if ($provider !== null)
-		{
-			$path = $provider->get_images_path();
-			$pos = strpos($path, 'ext/');
-			if ($pos !== false)
-			{
-				return $web_root . substr($path, $pos);
-			}
-		}
-		return $web_root . 'ext/avathar/bbguild/images/';
+		return $this->image_resolver->get_game_images_path($game_id);
 	}
 
 	/**

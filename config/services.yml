@@ -298,6 +298,22 @@ services:
             - '%avathar.bbguild.tables.bb_guild%'
         tags:
             - { name: event.listener }
+    avathar.bbguild.game_image_resolver:
+        class: avathar\bbguild\model\admin\game_image_resolver
+        arguments:
+            - '@path_helper'
+            - '@avathar.bbguild.game_registry'
+    avathar.bbguild.main_character_listener:
+        class: avathar\bbguild\event\main_character_listener
+        arguments:
+            - '@auth'
+            - '@template'
+            - '@controller.helper'
+            - '@dispatcher'
+            - '@avathar.bbguild.main_character_resolver'
+            - '@avathar.bbguild.game_image_resolver'
+        tags:
+            - { name: event.listener }
     avathar.bbguild.profilefields.type.main_character:
         class: avathar\bbguild\profilefields\type_main_character
         arguments:
