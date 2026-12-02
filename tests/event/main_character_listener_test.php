@@ -27,7 +27,7 @@ class main_character_listener_test extends TestCase
 		return array_merge([
 			'player_id' => $pid, 'user_id' => $uid, 'game_id' => 'wow', 'player_name' => 'Xeenia',
 			'player_level' => 80, 'player_guild_id' => 5, 'guild_name' => 'G', 'class_name' => 'Mage',
-			'class_image' => 'wow_mage.png', 'race_name' => 'Elf', 'race_image' => 'wow_elf.png', 'faction_id' => 2,
+			'class_image' => 'wow_mage', 'race_name' => 'Elf', 'race_image' => 'wow_elf', 'faction_id' => 2,
 		], $extra);
 	}
 
@@ -49,7 +49,7 @@ class main_character_listener_test extends TestCase
 		});
 		$this->image = $this->createMock(\avathar\bbguild\model\admin\game_image_resolver::class);
 		$this->image->method('resolve_character_image')->willReturnCallback(function ($g, $dir, $file) {
-			return $file === '' ? '/fallback_' . $dir . '.png' : '/img/' . $dir . '/' . $file;
+			return '/img/' . $dir . '/' . $file;
 		});
 
 		return new main_character_listener($this->auth, $this->template, $helper, $this->dispatcher, $this->resolver, $this->image);
@@ -147,13 +147,59 @@ class main_character_listener_test extends TestCase
 		$this->assertTrue($pr['S_BBGUILD_CHAR']);
 	}
 
-	public function test_unknown_class_and_level_zero()
+	private function real_images(): \avathar\bbguild\model\admin\game_image_resolver
 	{
-		$l = $this->make([2 => $this->char(2, 7, ['player_class_id' => 0, 'player_level' => 0, 'class_image' => null])]);
+		global $phpbb_root_path;
+		$phpbb_root_path = dirname(__DIR__, 5) . '/';
+		$path_helper = $this->getMockBuilder(\phpbb\path_helper::class)->disableOriginalConstructor()->getMock();
+		$path_helper->method('get_web_root_path')->willReturn('./');
+		$registry = $this->getMockBuilder(\avathar\bbguild\model\games\game_registry::class)->disableOriginalConstructor()->getMock();
+
+		return new \avathar\bbguild\model\admin\game_image_resolver($path_helper, $registry);
+	}
+
+	private function make_real(array $resolved): main_character_listener
+	{
+		$this->make($resolved);
+		$helper = $this->createMock(\phpbb\controller\helper::class);
+
+		return new main_character_listener($this->auth, $this->template, $helper, $this->dispatcher, $this->resolver, $this->real_images());
+	}
+
+	public function test_icons_without_extension_resolve_to_existing_files()
+	{
+		$l = $this->make_real([2 => $this->char(2, 7, ['game_id' => 'custom', 'class_image' => 'custom_mage', 'race_image' => 'custom_elf_female'])]);
 		$this->load($l);
 		$pr = $this->post($l, 2)['post_row'];
-		$this->assertSame('/fallback_class_images.png', $pr['BBGUILD_CHAR_CLASS_ICON']);
+		$this->assertSame('./ext/avathar/bbguild/images/class_images/custom_mage.png', $pr['BBGUILD_CHAR_CLASS_ICON']);
+		$this->assertSame('./ext/avathar/bbguild/images/race_images/custom_elf_female.png', $pr['BBGUILD_CHAR_RACE_ICON']);
+	}
+
+	public function test_unknown_class_and_level_zero()
+	{
+		$l = $this->make_real([2 => $this->char(2, 7, ['game_id' => 'custom', 'player_class_id' => 0, 'player_level' => 0, 'class_image' => null, 'race_image' => ''])]);
+		$this->load($l);
+		$pr = $this->post($l, 2)['post_row'];
+		$this->assertSame('./ext/avathar/bbguild/images/class_images/custom_unknown.png', $pr['BBGUILD_CHAR_CLASS_ICON']);
 		$this->assertSame(0, $pr['BBGUILD_CHAR_LEVEL']);
+	}
+
+	public function test_card_forced_off_when_plugin_blanks_the_link()
+	{
+		$this->extra = ['U_BBGUILD_CHAR' => '', 'S_BBGUILD_CHAR_CARD' => true];
+		$l = $this->make([2 => $this->char(2, 7)]);
+		$this->load($l);
+		$pr = $this->post($l, 2)['post_row'];
+		$this->extra = [];
+		$this->assertFalse($pr['S_BBGUILD_CHAR_CARD']);
+	}
+
+	public function test_already_escaped_names_are_not_double_encoded()
+	{
+		$l = $this->make([2 => $this->char(2, 7, ['player_name' => 'A &amp; B']), 3 => $this->char(3, 8, ['player_name' => 'A & B'])]);
+		$this->load($l);
+		$this->assertSame('A &amp; B', $this->post($l, 2)['post_row']['BBGUILD_CHAR_NAME']);
+		$this->assertSame('A &amp; B', $this->post($l, 3)['post_row']['BBGUILD_CHAR_NAME']);
 	}
 
 	public function test_display_event_can_add_vars()

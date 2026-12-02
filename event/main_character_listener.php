@@ -190,8 +190,8 @@ class main_character_listener implements EventSubscriberInterface
 			'BBGUILD_CHAR_LEVEL'		=> (int) $player_row['player_level'],
 			'BBGUILD_CHAR_RACE'			=> $this->esc($player_row['race_name'] ?? ''),
 			'BBGUILD_CHAR_CLASS'		=> $this->esc($player_row['class_name'] ?? ''),
-			'BBGUILD_CHAR_RACE_ICON'	=> $this->image_resolver->resolve_character_image($game_id, 'race_images', (string) ($player_row['race_image'] ?? '')),
-			'BBGUILD_CHAR_CLASS_ICON'	=> $this->image_resolver->resolve_character_image($game_id, 'class_images', (string) ($player_row['class_image'] ?? '')),
+			'BBGUILD_CHAR_RACE_ICON'	=> $this->icon($game_id, 'race_images', $player_row['race_image'] ?? ''),
+			'BBGUILD_CHAR_CLASS_ICON'	=> $this->icon($game_id, 'class_images', $player_row['class_image'] ?? ''),
 			'BBGUILD_CHAR_GUILD'		=> $this->esc($player_row['guild_name'] ?? ''),
 			'BBGUILD_CHAR_FACTION_ID'	=> (int) ($player_row['faction_id'] ?? 0),
 			'BBGUILD_CHAR_PLAYER_ID'	=> $player_id,
@@ -216,14 +216,44 @@ class main_character_listener implements EventSubscriberInterface
 		{
 			// A plugin must not re-open what the permission closed.
 			$tpl_ary['U_BBGUILD_CHAR'] = '';
+		}
+
+		// The card only makes sense where the viewer may follow the link.
+		if (($tpl_ary['U_BBGUILD_CHAR'] ?? '') === '')
+		{
 			$tpl_ary['S_BBGUILD_CHAR_CARD'] = false;
 		}
 
 		return $tpl_ary;
 	}
 
+	/**
+	 * Icon URL for a class/race image name as stored in the DB (no
+	 * extension); an empty name falls back to the game's unknown icon.
+	 */
+	protected function icon($game_id, $dir, $name)
+	{
+		$name = trim((string) $name);
+
+		if ($name === '')
+		{
+			$name = $game_id . '_unknown';
+		}
+
+		if (pathinfo($name, PATHINFO_EXTENSION) === '')
+		{
+			$name .= '.png';
+		}
+
+		return $this->image_resolver->resolve_character_image($game_id, $dir, $name);
+	}
+
+	/**
+	 * Escape for the template without double-encoding values phpBB
+	 * already stored HTML-escaped.
+	 */
 	protected function esc($value)
 	{
-		return htmlspecialchars((string) $value, ENT_COMPAT, 'UTF-8');
+		return htmlspecialchars((string) $value, ENT_COMPAT, 'UTF-8', false);
 	}
 }
