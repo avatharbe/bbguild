@@ -33,7 +33,8 @@ class main_character_resolver
 		string $language_table,
 		string $profile_fields_data_table,
 		\phpbb\config\config $config
-	) {
+	)
+	{
 		$this->db = $db;
 		$this->players_table = $players_table;
 		$this->guild_table = $guild_table;
@@ -96,30 +97,19 @@ class main_character_resolver
 		$out = [];
 		foreach ($by_user as $uid => $rows)
 		{
-			$chosen = null;
+			usort($rows, function ($a, $b) {
+				return (int) $a['player_id'] <=> (int) $b['player_id'];
+			});
 			$stored = (int) ($rows[0]['stored_main'] ?? 0);
+			// Rows are ordered by player_id: default to the lowest claimed,
+			// unless the stored choice is still owned by this member.
+			$chosen = $rows[0];
 			foreach ($rows as $row)
 			{
 				if ($stored > 0 && (int) $row['player_id'] === $stored)
 				{
 					$chosen = $row;
 					break;
-				}
-				if ($chosen === null || (int) $row['player_id'] < (int) $chosen['player_id'])
-				{
-					$chosen = $row;
-				}
-			}
-			// A matching stored choice wins; otherwise the lowest claimed id.
-			if ($stored > 0)
-			{
-				foreach ($rows as $row)
-				{
-					if ((int) $row['player_id'] === $stored)
-					{
-						$chosen = $row;
-						break;
-					}
 				}
 			}
 			$female = (int) ($chosen['player_gender_id'] ?? 0) === 1;
