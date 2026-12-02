@@ -93,36 +93,42 @@ class main_character_service
 	}
 
 	/**
-	 * The value stored in the profile field (0 when never set).
+	 * The member's lowest claimed player_id, 0 if none.
 	 */
-	public function get_stored_main(int $user_id): int
+	public function get_lowest_claimed(int $user_id): int
 	{
-		$sql = 'SELECT ' . self::FIELD_COLUMN . ' AS stored FROM ' . $this->profile_fields_data_table . '
-			WHERE user_id = ' . $user_id;
+		$sql = 'SELECT MIN(player_id) AS lowest FROM ' . $this->players_table . '
+			WHERE phpbb_user_id = ' . $user_id;
 		$result = $this->db->sql_query($sql);
 		$row = $this->db->sql_fetchrow($result);
 		$this->db->sql_freeresult($result);
 
-		return $row ? (int) $row['stored'] : 0;
+		return $row ? (int) $row['lowest'] : 0;
 	}
 
 	/**
-	 * Called from the profile form before the field is saved: fire the
-	 * event when the submitted value differs from the stored one.
+	 * Called from the profile forms (UCP, ACP) before phpBB saves the
+	 * field. When the effective main character changes, store the value
+	 * first (phpBB writes the same value right after) and then fire the
+	 * event, so listeners always see the stored value.
 	 */
 	public function profile_form_submitted(int $user_id, int $submitted): void
 	{
-		if ($submitted === $this->get_stored_main($user_id))
+		$old = $this->get_effective_main($user_id);
+
+		// Same rule as the resolver: an owned choice wins, otherwise the lowest claimed.
+		$new = ($submitted > 0 && $this->owns($user_id, $submitted))
+			? $submitted
+			: $this->get_lowest_claimed($user_id);
+
+		if ($old === $new)
 		{
 			return;
 		}
 
-		$old = $this->get_effective_main($user_id);
+		$this->profilefields->update_profile_field_data($user_id, [self::FIELD_COLUMN => $submitted]);
 
-		if ($submitted !== $old)
-		{
-			$this->fire($user_id, $old, $submitted);
-		}
+		$this->fire($user_id, $old, $new);
 	}
 
 	protected function fire(int $user_id, int $old_player_id, int $new_player_id): void

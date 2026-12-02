@@ -22,25 +22,26 @@ class main_character_ucp_test extends TestCase
 	private $dispatcher;
 	private $fired;
 	private $rows;
+	private $calls = [];
 
 	/**
 	 * @param array $effective user_id => player_id the resolver reports
 	 * @param int[] $owned     player ids the user owns (queries return a row for these)
 	 * @param int   $stored    value in the profile field
 	 */
-	private function service(array $effective, array $owned, int $stored = 0): main_character_service
+	private function service(array $effective, array $owned, int $stored = 0, int $lowest = 0): main_character_service
 	{
 		$this->rows = [];
 		$this->db = $this->createMock(\phpbb\db\driver\driver_interface::class);
-		$this->db->method('sql_query')->willReturnCallback(function ($sql) use ($owned, $stored) {
+		$this->db->method('sql_query')->willReturnCallback(function ($sql) use ($owned, $stored, $lowest) {
 			$this->rows = [];
 			if (strpos($sql, 'players') !== false && preg_match('/player_id = (\d+)/', $sql, $m) && in_array((int) $m[1], $owned, true))
 			{
 				$this->rows = [['player_id' => (int) $m[1]]];
 			}
-			elseif (strpos($sql, 'pf_bbguild_main_char') !== false)
+			elseif (strpos($sql, 'MIN(player_id)') !== false)
 			{
-				$this->rows = [['stored' => $stored]];
+				$this->rows = [['lowest' => $lowest]];
 			}
 			return 'res';
 		});
@@ -61,10 +62,15 @@ class main_character_ucp_test extends TestCase
 			}
 			return $out;
 		});
+		$this->calls = [];
 		$this->manager = $this->createMock(\phpbb\profilefields\manager::class);
+		$this->manager->method('update_profile_field_data')->willReturnCallback(function () {
+			$this->calls[] = 'write';
+		});
 		$this->fired = [];
 		$this->dispatcher = $this->createMock(\phpbb\event\dispatcher_interface::class);
 		$this->dispatcher->method('trigger_event')->willReturnCallback(function ($name, $vars) {
+			$this->calls[] = 'event';
 			$this->fired[] = [$name, $vars];
 			return $vars;
 		});
@@ -128,7 +134,8 @@ class main_character_ucp_test extends TestCase
 
 	public function test_profile_form_change_fires_event()
 	{
-		$l = $this->listener($this->service([4 => 7], [7, 9], 7));
+		$l = $this->listener($this->service([4 => 7], [7, 9], 7, 7));
+		$this->manager->expects($this->once())->method('update_profile_field_data')->with(4, ['pf_bbguild_main_char' => 9]);
 		$l->profile_saved(new \phpbb\event\data(['cp_data' => ['pf_bbguild_main_char' => 9]]));
 
 		$this->assertCount(1, $this->fired);
@@ -155,5 +162,42 @@ class main_character_ucp_test extends TestCase
 		$l = $this->listener($this->service([4 => 7], [7], 0));
 		$l->profile_saved(new \phpbb\event\data(['cp_data' => ['pf_bbguild_main_char' => 7]]));
 		$this->assertSame([], $this->fired);
+	}
+
+	public function test_cleared_field_with_lowest_as_effective_fires_nothing()
+	{
+		$l = $this->listener($this->service([4 => 7], [7, 9], 7, 7));
+		$l->profile_saved(new \phpbb\event\data(['cp_data' => ['pf_bbguild_main_char' => 0]]));
+		$this->assertSame([], $this->fired);
+	}
+
+	public function test_cleared_field_falls_back_to_lowest_claimed()
+	{
+		$l = $this->listener($this->service([4 => 9], [7, 9], 9, 7));
+		$l->profile_saved(new \phpbb\event\data(['cp_data' => ['pf_bbguild_main_char' => 0]]));
+		$this->assertCount(1, $this->fired);
+		$this->assertSame(['user_id' => 4, 'old_player_id' => 9, 'new_player_id' => 7], $this->fired[0][1]);
+	}
+
+	public function test_unowned_submitted_value_resolves_to_lowest()
+	{
+		$l = $this->listener($this->service([4 => 9], [7, 9], 9, 7));
+		$l->profile_saved(new \phpbb\event\data(['cp_data' => ['pf_bbguild_main_char' => 55]]));
+		$this->assertSame(7, $this->fired[0][1]['new_player_id']);
+	}
+
+	public function test_value_is_stored_before_the_event_is_dispatched()
+	{
+		$l = $this->listener($this->service([4 => 7], [7, 9], 7, 7));
+		$l->profile_saved(new \phpbb\event\data(['cp_data' => ['pf_bbguild_main_char' => 9]]));
+		$this->assertSame(['write', 'event'], $this->calls);
+	}
+
+	public function test_acp_user_edit_fires_for_the_edited_user()
+	{
+		$l = $this->listener($this->service([12 => 7], [7, 9], 7, 7));
+		$this->manager->expects($this->once())->method('update_profile_field_data')->with(12, ['pf_bbguild_main_char' => 9]);
+		$l->acp_profile_saved(new \phpbb\event\data(['cp_data' => ['pf_bbguild_main_char' => 9], 'user_id' => 12]));
+		$this->assertSame(['user_id' => 12, 'old_player_id' => 7, 'new_player_id' => 9], $this->fired[0][1]);
 	}
 }
