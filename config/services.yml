@@ -342,3 +342,19 @@ services:
             - '%avathar.bbguild.tables.bb_language%'
             - '%tables.profile_fields_data%'
             - '@config'
+    avathar.bbguild.main_character_service:
+        class: avathar\bbguild\model\player\main_character_service
+        arguments:
+            - '@dbal.conn'
+            - '@avathar.bbguild.main_character_resolver'
+            - '@profilefields.manager'
+            - '@dispatcher'
+            - '%avathar.bbguild.tables.bb_players%'
+            - '%tables.profile_fields_data%'
+    avathar.bbguild.main_character_change_listener:
+        class: avathar\bbguild\event\main_character_change_listener
+        arguments:
+            - '@avathar.bbguild.main_character_service'
+            - '@user'
+        tags:
+            - { name: event.listener }

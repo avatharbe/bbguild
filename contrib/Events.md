@@ -205,7 +205,21 @@ This section is the **public API contract** for the bbGuild extension. These are
 
 ---
 
-### 1.14 Template Events Fired
+### 1.14 `avathar.bbguild.main_character_changed`
+
+**What this event is for:** Fires when a member's main character changes, either through "Set as main" in the UCP character list or by saving a different value in the UCP profile form. Never fires for a save that leaves the character unchanged. A game plugin can listen to update, for example, the forum avatar.
+
+- **Placement:** `model/player/main_character_service.php::fire()`
+- **Since:** 2.2.0
+- **Arguments:**
+  - `user_id` (int) - The forum user
+  - `old_player_id` (int) - The effective main character before the change (0 if the member had none)
+  - `new_player_id` (int) - The new main character
+- **Known listeners:** none
+
+---
+
+### 1.15 Template Events Fired
 
 In addition to the PHP events above, bbGuild fires a handful of template events directly in its Twig templates. A sibling extension hooks into these the same way phpBB core template events work — by dropping a file at `styles/all/template/event/<event_name>.html` — no PHP code required.
 
