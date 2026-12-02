@@ -2,8 +2,8 @@
 <div class="bbguild-char">
 	<div class="bbguild-char-name">{% if postrow.U_BBGUILD_CHAR %}<a href="{{ postrow.U_BBGUILD_CHAR }}"{% if postrow.S_BBGUILD_CHAR_CARD %} data-bbguild-card="{{ postrow.BBGUILD_CHAR_PLAYER_ID }}"{% endif %}>{{ postrow.BBGUILD_CHAR_NAME }}</a>{% else %}<span{% if postrow.S_BBGUILD_CHAR_CARD %} data-bbguild-card="{{ postrow.BBGUILD_CHAR_PLAYER_ID }}"{% endif %}>{{ postrow.BBGUILD_CHAR_NAME }}</span>{% endif %}{% if postrow.BBGUILD_CHAR_GUILD %} <span class="bbguild-char-guild">&lt;{{ postrow.BBGUILD_CHAR_GUILD }}&gt;</span>{% endif %}</div>
 	<div class="bbguild-char-info"><span class="bbguild-char-class"{% if postrow.BBGUILD_CHAR_CLASS_COLOUR %} style="color: {{ postrow.BBGUILD_CHAR_CLASS_COLOUR|e('html_attr') }}"{% endif %}>{% if postrow.BBGUILD_CHAR_LEVEL %}{{ postrow.BBGUILD_CHAR_LEVEL }} {% endif %}{{ postrow.BBGUILD_CHAR_RACE }} {{ postrow.BBGUILD_CHAR_CLASS }}</span>{% if postrow.BBGUILD_CHAR_ACHIEVEMENTS %} <span class="bbguild-char-ach">{{ postrow.BBGUILD_CHAR_ACHIEVEMENTS }}</span>{% endif %}</div>
-{% if postrow.BBGUILD_CHAR_RACE_ICON or postrow.BBGUILD_CHAR_CLASS_ICON %}
-	<div class="bbguild-char-icons">{% if postrow.BBGUILD_CHAR_RACE_ICON %}<img src="{{ postrow.BBGUILD_CHAR_RACE_ICON|e('html_attr') }}" alt="" width="20" height="20" />{% endif %}{% if postrow.BBGUILD_CHAR_CLASS_ICON %} <img src="{{ postrow.BBGUILD_CHAR_CLASS_ICON|e('html_attr') }}" alt="" width="20" height="20" />{% endif %}</div>
+{% if postrow.BBGUILD_CHAR_RACE_ICON or postrow.BBGUILD_CHAR_CLASS_ICON or postrow.BBGUILD_CHAR_FACTION_ICON %}
+	<div class="bbguild-char-icons">{% if postrow.BBGUILD_CHAR_RACE_ICON %}<img src="{{ postrow.BBGUILD_CHAR_RACE_ICON|e('html_attr') }}" alt="" width="20" height="20" />{% endif %}{% if postrow.BBGUILD_CHAR_CLASS_ICON %} <img src="{{ postrow.BBGUILD_CHAR_CLASS_ICON|e('html_attr') }}" alt="" width="20" height="20" />{% endif %}{% if postrow.BBGUILD_CHAR_FACTION_ICON %} <img src="{{ postrow.BBGUILD_CHAR_FACTION_ICON|e('html_attr') }}" alt="" width="20" height="20" />{% endif %}</div>
 {% endif %}
 </div>
 {% endif %}

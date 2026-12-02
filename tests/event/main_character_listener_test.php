@@ -99,6 +99,7 @@ class main_character_listener_test extends TestCase
 		$this->assertSame(80, $pr['BBGUILD_CHAR_LEVEL']);
 		$this->assertSame('/guild/5/player/7', $pr['U_BBGUILD_CHAR']);
 		$this->assertSame(1, $pr['A']);
+		$this->assertSame('', $pr['BBGUILD_CHAR_FACTION_ICON']);
 	}
 
 	public function test_names_are_escaped()
@@ -237,7 +238,7 @@ class main_character_listener_test extends TestCase
 	{
 		$l = $this->make([2 => $this->char(2, 7)]);
 		$this->template->expects($this->once())->method('assign_vars')->with($this->callback(function ($v) {
-			return $v['BBGUILD_PROFILE_CHAR_NAME'] === 'Xeenia' && $v['S_BBGUILD_PROFILE_CHAR'] === true;
+			return $v['BBGUILD_PROFILE_CHAR_NAME'] === 'Xeenia' && $v['BBGUILD_PROFILE_CHAR_FACTION_ICON'] === '' && $v['S_BBGUILD_PROFILE_CHAR'] === true;
 		}));
 		$fields = $this->cp_row();
 		$e = new \phpbb\event\data(['member' => ['user_id' => 2], 'profile_fields' => $fields]);

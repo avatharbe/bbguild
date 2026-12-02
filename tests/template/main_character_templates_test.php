@@ -25,6 +25,8 @@ class main_character_templates_test extends TestCase
 			'all/template/event/viewtopic_body_avatar_before.html',
 			'all/template/event/viewtopic_body_post_author_after.html',
 			'all/template/event/memberlist_view_content_prepend.html',
+			'all/template/event/viewtopic_body_avatar_after.html',
+			'pbwow3/template/event/viewtopic_body_avatar_after.html',
 			'pbwow3/template/event/viewtopic_body_avatar_before.html',
 			'pbwow3/template/event/viewtopic_body_post_author_after.html',
 		];
@@ -53,6 +55,7 @@ class main_character_templates_test extends TestCase
 			$flag = strpos($rel, 'memberlist') !== false ? 'S_BBGUILD_PROFILE_CHAR' : 'postrow.S_BBGUILD_CHAR';
 			$this->assertMatchesRegularExpression('/^\{% if ' . preg_quote($flag, '/') . '\b/', $src, $rel);
 			$this->assertMatchesRegularExpression('/\{% endif %\}$/', $src, $rel);
+			$this->assertStringNotContainsString('bbguild-faction-', $src, $rel);
 		}
 	}
 
@@ -112,5 +115,31 @@ class main_character_templates_test extends TestCase
 			$this->assertStringContainsString($cls, $src);
 		}
 		$this->assertLessThan(strpos($src, 'icons-frame'), strpos($src, '{% if postrow.S_BBGUILD_CHAR %}'));
+	}
+
+	public function test_faction_icon_slot_only_when_url_is_set(): void
+	{
+		$src = $this->read('pbwow3/template/event/viewtopic_body_avatar_before.html');
+		$this->assertMatchesRegularExpression('/\{% if postrow\.BBGUILD_CHAR_FACTION_ICON %\}<div class="game-icon-c">.*?<\/div>\{% endif %\}/s', $src);
+		$this->assertSame(1, substr_count($src, 'game-icon-c'));
+	}
+
+	public function test_css_has_no_unscoped_postprofile_dt_rule(): void
+	{
+		foreach (['all/theme/main_character.css', 'pbwow3/theme/bbguild_main_character.css'] as $rel)
+		{
+			$this->assertDoesNotMatchRegularExpression('/\.postprofile\s+dt\s*\{/', file_get_contents($this->root() . $rel), $rel);
+		}
+	}
+
+	public function test_avatar_wrapper_is_opened_and_closed_under_the_same_flag(): void
+	{
+		foreach (['all', 'pbwow3'] as $style)
+		{
+			$before = $this->read($style . '/template/event/viewtopic_body_avatar_before.html');
+			$after = trim($this->read($style . '/template/event/viewtopic_body_avatar_after.html'));
+			$this->assertStringContainsString('<span class="bbguild-avatar-wrap">', $before);
+			$this->assertSame('{% if postrow.S_BBGUILD_CHAR %}</span>{% endif %}', $after);
+		}
 	}
 }

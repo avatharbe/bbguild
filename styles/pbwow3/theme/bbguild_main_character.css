@@ -1,5 +1,5 @@
 /* Level badge over the bottom-right round area of PBWoW3's portrait frame (#231, #368) */
-.postprofile .avatar-container { position: relative; }
-.postprofile .avatar-container .bbguild-char-level { position: absolute; right: -6px; bottom: -6px; width: 34px; min-width: 34px; height: 34px; border-width: 3px; font: bold 13px/28px Arial, sans-serif; z-index: 3; }
+.postprofile .avatar-container .bbguild-avatar-wrap .bbguild-char-level { right: -6px; bottom: -6px; width: 34px; min-width: 34px; height: 34px; border-width: 3px; font: bold 13px/28px Arial, sans-serif; z-index: 3; }
 .postprofile .icons-frame .game-icon-a img,
-.postprofile .icons-frame .game-icon-b img { display: block; width: 18px; height: 18px; border: 0; }
+.postprofile .icons-frame .game-icon-b img,
+.postprofile .icons-frame .game-icon-c img { display: block; width: 18px; height: 18px; border: 0; }

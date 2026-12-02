@@ -194,6 +194,7 @@ class main_character_listener implements EventSubscriberInterface
 			'BBGUILD_CHAR_CLASS_ICON'	=> $this->icon($game_id, 'class_images', $player_row['class_image'] ?? ''),
 			'BBGUILD_CHAR_GUILD'		=> $this->esc($player_row['guild_name'] ?? ''),
 			'BBGUILD_CHAR_FACTION_ID'	=> (int) ($player_row['faction_id'] ?? 0),
+			'BBGUILD_CHAR_FACTION_ICON'	=> '',
 			'BBGUILD_CHAR_PLAYER_ID'	=> $player_id,
 			'BBGUILD_CHAR_GAME_ID'		=> $this->esc($game_id),
 		];
