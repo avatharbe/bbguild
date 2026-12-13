@@ -21,7 +21,7 @@ class bbguild_info
 		return array(
 			'filename'    => '\avathar\bbguild\ucp\bbguild_module',
 			'title'        => 'UCP_BBGUILD',
-			'version'    => '2.2.0',
+			'version'    => '2.2.0-rc1',
 			'modes'        => array(
 				'char'    => array(
 					'title' => 'UCP_BBGUILD_CHARACTER_LIST',

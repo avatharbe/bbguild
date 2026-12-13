@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.2.0 13/12/2026
+## 2.2.0-rc1 13/12/2026
   - [NEW] Main character (#231, #368) — members can choose a main character (UCP character list "Set as main", or the "Main character" profile field); it shows next to their posts (PBWoW3 layout on PBWoW3, a simpler block on other styles) and on their profile; the data comes from the synced player table
   - [NEW] Events `avathar.bbguild.main_character_display` and `avathar.bbguild.main_character_changed` for the main character (see `contrib/Events.md`)
   - [NEW] Player statistics on the player page (#289) — equipment slots, player skills, and achievements displayed on the character detail page, fed by the character-sync pipeline

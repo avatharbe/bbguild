@@ -26,7 +26,7 @@ class player_info
 		return array(
 			'filename'    => '\avathar\bbguild\acp\player_module',
 			'title'        => 'ACP_BBGUILD_PLAYER',
-			'version'    => '2.2.0',
+			'version'    => '2.2.0-rc1',
 			'modes'        => array(
 				'addplayer'        => array(
 					'title' => 'ACP_BBGUILD_PLAYER_ADD',

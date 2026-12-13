@@ -5,7 +5,7 @@
 **bbGuild** is a Guild Management System for phpBB 3.3+ designed for World of Warcraft gaming communities. It provides guild roster management, character tracking, achievements, recruitment, and integration with the Battle.net API.
 
 - **Author:** Andreas Vandenberghe (Sajaki)
-- **Version:** 2.2.0 (stable; version lives in `ext::BBGUILD_VERSION`, not `phpbb_config`)
+- **Version:** 2.2.0-rc1 (RC; version lives in `ext::BBGUILD_VERSION`, not `phpbb_config`)
 - **License:** GPL-2.0-only
 - **Repository:** https://github.com/avatharbe/bbguild
 
@@ -14,7 +14,7 @@
 | Metric | Value |
 |--------|-------|
 | First commit | May 28, 2010 |
-| Status | 2.2.0 (main character, security/quality fixes) **released 2026-12-13** — tagged `v2.2.0`, GitHub Release published. All 16 items on the 2.2.0 milestone shipped (10 issues + 6 PRs), milestone closed with 0 open. Current work is 2.3.0. |
+| Status | 2.2.0-rc1 (main character, security/quality fixes) **released 2026-12-13** — tagged `v2.2.0-rc1`, GitHub Release published (pre-release). All 16 items on the 2.2.0 milestone shipped (10 issues + 6 PRs), milestone closed with 0 open. 2.2.0 stable pending manual testing; current new-feature work is 2.3.0. |
 | Tracking issue | [#303](https://github.com/avatharbe/bbguild/issues/303) |
 
 ## Roadmap (2.x) — planned 2026-07

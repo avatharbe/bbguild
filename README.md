@@ -15,7 +15,7 @@ A Guild Management System for [phpBB 3.3](https://www.phpbb.com/). Manage your g
 
 Originally forked as bbDKP from EQDKP to phpBB 3.0 in 2008, the 2.0 version has been renamed bbGuild and rebuilt for phpBB 3.3 and PHP 8.x.
 
-**Current version:** 2.2.0 (2.1.0 shipped 2026-09-22)
+**Current version:** 2.2.0-rc1 (2.1.0 shipped 2026-09-22)
 
 ## Features
 
