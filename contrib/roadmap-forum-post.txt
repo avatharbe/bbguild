@@ -1,0 +1,193 @@
+[size=200][b]bbGuild — Development Roadmap[/b][/size]
+
+Welcome, and thank you for your interest in bbGuild. This roadmap covers the main extension, its game plugins and related projects. Bookmark this post to follow our progress.
+
+[b]What is bbGuild?[/b]
+
+bbGuild is a guild-management extension for phpBB 3.3. It adds a guild page, roster, achievements and character pages to your forum. Nine game plugins provide support for different games, including connections to Battle.net and Guild Wars 2.
+
+[b]Latest update — 13 December 2026[/b]
+
+[list]
+[*][b]Current release:[/b] bbGuild 2.2.0-rc1, released on 13 December. This release adds the main character feature to forum profiles, player statistics, roster image fallbacks and security fixes. It is a release candidate; the stable 2.2.0 will follow after manual testing.
+[*][b]Previous release:[/b] bbGuild 2.1.0, released on 22 September, brought a redesigned guild page, improved character pages and guild statistics.
+[*][b]Game plugins:[/b] all nine plugins were released alongside bbGuild 2.1.0. Eight are at 2.1.0; the WoW plugin is at 2.1.1 after a patch to fix equipment updates getting stuck. Plugin releases for 2.2.0 will follow once the core reaches stable.
+[*][b]Next milestone:[/b] version 2.3.0, targeted for [b]15 January 2027[/b], covering integrations, the read API, chart visualisation and the guild activity feed.
+[*][b]Related extension:[/b] bbTips is at 2.0.0-rc3. It provides item tooltips in the style of Wowhead, which bbGuild uses to display equipment details.
+[/list]
+
+You can find all projects in the [url=https://github.com/avatharbe]avatharbe GitHub organisation[/url].
+
+[hr][/hr]
+
+[b]How to read this roadmap[/b]
+
+Each item has a status or priority:
+
+[list]
+[*][color=#088A29][b]Complete[/b] — the work is finished. For an upcoming release, it becomes available when that release ships.[/color]
+[*][color=#FF0000][b]Must-have[/b] — required for the planned release.[/color]
+[*][color=#BF40FF][b]Should-have[/b] — important, but may be postponed.[/color]
+[*][color=#D65DB1][b]Could-have[/b] — included if time allows.[/color]
+[/list]
+
+Release dates are targets and may change, depending on the scope of the work. Linked GitHub issues provide more detail.
+
+[hr][/hr]
+
+[size=200][b]Current release[/b][/size]
+
+[size=150][b]2.2.0-rc1 — main character, security and quality[/b][/size]
+[b]Released: 13 December 2026 (release candidate)[/b]
+[url=https://github.com/avatharbe/bbguild/milestone/20]View the 2.2.0 milestone on GitHub[/url]
+
+This release focuses on the main character feature, security fixes and missing game artwork. The stable 2.2.0 release will follow after manual testing.
+
+[list]
+[*][color=#088A29][b]Complete:[/b] Members can choose a main character, which shows next to their posts and on their profile.[/color] [url=https://github.com/avatharbe/bbguild/issues/231]#231[/url], [url=https://github.com/avatharbe/bbguild/issues/368]#368[/url]
+[*][color=#088A29][b]Complete:[/b] Player statistics page using the equipment data collected in 2.1.0.[/color] [url=https://github.com/avatharbe/bbguild/issues/289]#289[/url]
+[*][color=#088A29][b]Complete:[/b] Security fixes: form-key checks in the game editor and escaping of template variables in JavaScript and attributes.[/color] [url=https://github.com/avatharbe/bbguild/issues/395]#395[/url], [url=https://github.com/avatharbe/bbguild/issues/396]#396[/url]
+[*][color=#088A29][b]Complete:[/b] Version checking for bbGuild and every game plugin, served from GitHub.[/color] [url=https://github.com/avatharbe/bbguild/issues/394]#394[/url]
+[*][color=#088A29][b]Complete:[/b] A default "unknown" icon for every game plugin, used when an image is unavailable.[/color] [url=https://github.com/avatharbe/bbguild/issues/391]#391[/url]
+[*][color=#088A29][b]Complete:[/b] Prevent roster images from disappearing when a game plugin is missing an image file.[/color] [url=https://github.com/avatharbe/bbguild/issues/389]#389[/url]
+[*][color=#088A29][b]Complete:[/b] Character tab layout tidy-up and removal of outdated bbDKP links from the administration pages.[/color] [url=https://github.com/avatharbe/bbguild/issues/385]#385[/url], [url=https://github.com/avatharbe/bbguild/issues/397]#397[/url]
+[/list]
+
+[hr][/hr]
+
+[size=200][b]Upcoming releases[/b][/size]
+
+[size=150][b]2.3.0 — integrations, charts and activity feed[/b][/size]
+[b]Target: 15 January 2027[/b]
+[url=https://github.com/avatharbe/bbguild/milestone/18]View the 2.3.0 milestone on GitHub[/url]
+
+This release focuses on connecting bbGuild to other extensions and services, plus features deferred from 2.2.0.
+
+[list]
+[*][color=#FF0000][b]Must-have:[/b] Add a read API so other software can read guild and character data. This completes the API started in 2.1.0 and provides a foundation for Gameworld and possible Discord integration.[/color] [url=https://github.com/avatharbe/bbguild/issues/370]#370[/url]
+[*][color=#FF0000][b]Must-have:[/b] Update Gameworld from a phpBB 3.0 MOD to a phpBB 3.3 extension for tracking boss and zone progress.[/color] [url=https://github.com/avatharbe/Gameworld/issues/16]Gameworld #16[/url]
+[*][color=#BF40FF][b]Should-have:[/b] Add class distribution charts to guild statistics.[/color] [url=https://github.com/avatharbe/bbguild/issues/279]#279[/url]
+[*][color=#BF40FF][b]Should-have:[/b] Add a guild activity feed module to the portal.[/color] [url=https://github.com/avatharbe/bbguild/issues/388]#388[/url]
+[*][color=#BF40FF][b]Should-have:[/b] Add profession support.[/color] [url=https://github.com/avatharbe/bbguild/issues/230]#230[/url]
+[*][color=#BF40FF][b]Should-have:[/b] Modernise the Battle.net API integration.[/color]
+[*][color=#D65DB1][b]Could-have:[/b] Add player build analysis using specialisation and equipment statistics.[/color] [url=https://github.com/avatharbe/bbguild/issues/286]#286[/url]
+[*][color=#D65DB1][b]Could-have:[/b] Explore Discord integration. Its scope has not yet been decided.[/color]
+[*][color=#D65DB1][b]Could-have:[/b] Build an events and RSVP calendar as a new extension.[/color]
+[/list]
+
+[b]Game plugin work for 2.3.0[/b]
+
+[list]
+[*][color=#FF0000][b]Must-have:[/b] Complete the missing game artwork found in the September audit, including:[/color]
+[list]
+[*][color=#FF0000]Lineage II: broken roster icons for all 110 classes and missing icons for 12 starter classes.[/color] [url=https://github.com/avatharbe/bbguildlineage2/issues/7]#7[/url], [url=https://github.com/avatharbe/bbguildlineage2/issues/3]#3[/url]
+[*][color=#FF0000]FFXI: the roster artwork folder and three class icons.[/color] [url=https://github.com/avatharbe/bbguildffxi/issues/6]#6[/url]
+[*][color=#FF0000]GW2: roster icons for Revenant, Thief and the unknown class.[/color] [url=https://github.com/avatharbe/bbguildgw2/issues/7]#7[/url]
+[*][color=#088A29]Complete: GW2 elite specialisation icons.[/color] [url=https://github.com/avatharbe/bbguildgw2/issues/8]#8[/url]
+[/list]
+[*][color=#BF40FF][b]Should-have:[/b] Add the nine missing GW2 elite specialisations.[/color] [url=https://github.com/avatharbe/bbguildgw2/issues/12]#12[/url]
+[*][color=#BF40FF][b]Should-have:[/b] Add GW2 roster updates through the GW2 API, covering member names, ranks and join dates.[/color] [url=https://github.com/avatharbe/bbguildgw2/issues/9]#9[/url] Linking personal API keys is separate, unscheduled work. [url=https://github.com/avatharbe/bbguildgw2/issues/10]#10[/url]
+[*][color=#BF40FF][b]Should-have:[/b] Add raid progression to WoW player pages.[/color] [url=https://github.com/avatharbe/bbguildwow/issues/46]#46[/url]
+[*][color=#D65DB1][b]Could-have:[/b] Show WoW ratings for 2v2, 3v3 and rated battlegrounds on player pages.[/color]
+[/list]
+
+[hr][/hr]
+
+[size=200][b]Released versions[/b][/size]
+
+[size=150][b]2.1.0 — guild page overhaul[/b][/size]
+[b]Released: 22 September 2026[/b]
+[url=https://github.com/avatharbe/bbguild/milestone/16]View the 2.1.0 milestone on GitHub[/url]
+
+This release introduced a tabbed guild page, improved character pages and guild statistics.
+
+[list]
+[*]Guild-page tabs for Overview, Roster, Statistics, Achievements and Recruitment. [url=https://github.com/avatharbe/bbguild/issues/360]#360[/url]
+[*]Scheduled automatic updates for character data. [url=https://github.com/avatharbe/bbguild/issues/361]#361[/url]
+[*]Full WoW equipment data, including enchantments, gems, bonus IDs and item statistics. [url=https://github.com/avatharbe/bbguild/issues/362]#362[/url]
+[*]Equipment tooltips through bbTips, including item bonuses. [url=https://github.com/avatharbe/bbguild/issues/363]#363[/url]
+[*]An improved character-page layout, with statistics that load without refreshing the page. [url=https://github.com/avatharbe/bbguild/issues/364]#364[/url]
+[*]Individual character achievement pages. [url=https://github.com/avatharbe/bbguild/issues/365]#365[/url]
+[*]A guild statistics module covering class, race, level, rank and activity. [url=https://github.com/avatharbe/bbguild/issues/366]#366[/url]
+[*]Specialisation data for all eight non-WoW game plugins. [url=https://github.com/avatharbe/bbguild/issues/367]#367[/url]
+[*]Character-based forum avatars. [url=https://github.com/avatharbe/bbguild/issues/369]#369[/url]
+[*]The first part of the bbGuild API: events that other extensions can respond to. [url=https://github.com/avatharbe/bbguild/issues/370]#370[/url]
+[/list]
+
+[size=150][b]2.0.0 — stable release[/b][/size]
+[b]Released: 14 September 2026[/b]
+[url=https://github.com/avatharbe/bbguild/milestone/24]View the 2.0.0 milestone on GitHub[/url]
+
+Version 2.0.0 completed the rebuild for phpBB 3.3 and PHP 8.1. The final development phase focused on testing and stabilisation. The release included:
+
+[list]
+[*]Security hardening, including protection against SQL injection.
+[*]A three-column guild portal with a message of the day, recruitment information and roster modules.
+[*]A roster with grid and list views, search, class and armour filters, and a specialisation column.
+[*]Guild achievements with categories, detailed requirements, recent activity and automatic game-data updates.
+[*]User Control Panel (UCP) tools to claim, add, edit and delete characters.
+[*]A specialisation system covering classes, roles and all 39 WoW specialisations.
+[*]Nine separate game plugins, with Battle.net and GW2 connections handled by the relevant plugins.
+[*]Automated tests for essential features. [url=https://github.com/avatharbe/bbguild/issues/244]#244[/url]
+[*]Testing and bug fixes across the roster, user and administrator control panels, guild pages and multi-guild features.
+[/list]
+
+[hr][/hr]
+
+[size=200][b]Supported games and plugin releases[/b][/size]
+
+bbGuild supports nine games:
+
+[list]
+[*]World of Warcraft (WoW)
+[*]Guild Wars 2 (GW2)
+[*]Lord of the Rings Online (LOTRO)
+[*]EverQuest (EQ)
+[*]EverQuest II (EQ2)
+[*]Final Fantasy XI (FFXI)
+[*]Final Fantasy XIV (FFXIV)
+[*]Star Wars: The Old Republic (SWTOR)
+[*]Lineage II
+[/list]
+
+Each plugin provides its game's classes, races, factions, specialisations and icons. Where a suitable data source exists, it also provides a connection to that source.
+
+[b]How plugin releases work[/b]
+
+All nine plugins follow the main extension's release milestones and are released together. Individual plugins may receive separate patches, so their version numbers can differ. Currently, the WoW plugin is at [b]2.1.1[/b]; the other eight are at [b]2.1.0[/b].
+
+[b]Already delivered across the plugins[/b]
+
+[list]
+[*]Automated test suites in every plugin.
+[*]Game-specific armour types and updated class, race and faction data for the eight non-WoW games.
+[*]Specialisation data for all eight non-WoW games.
+[*]Updated LOTRO classes, races and regions.
+[*]Scheduled Battle.net updates, full equipment data and a guild activity feed in the WoW plugin.
+[*]Version checking in every plugin (shipped with 2.2.0-rc1).
+[*]Default "unknown" icons and roster image fallbacks across all plugins (shipped with 2.2.0-rc1).
+[/list]
+
+[i]Scope change: the planned WoW character-title collection feature has been dropped.[/i]
+
+[hr][/hr]
+
+[size=200][b]Related projects — raid planning, DKP and accounting[/b][/size]
+
+These extensions have [b]separate roadmaps and schedules[/b]; the priorities below refer to those roadmaps. Their planned connection to bbGuild depends on the read API in 2.3.0.
+
+[list]
+[*][color=#FF0000][b]Raidplanner — must-have:[/b] Port the guild calendar from phpBB 3.0 to a phpBB 3.3 extension, with raid signups, attendance responses, roster management and portal blocks. This is a large port; work is planned to start after bbGuild 2.3.0.[/color] [url=https://github.com/avatharbe/Raidplanner/issues/65]Raidplanner #65[/url]
+[*][color=#BF40FF][b]bbAccounts — should-have:[/b] Prepare the accounting extension for release-candidate testing. It will maintain the central accounting records used by the related extensions.[/color]
+[*][color=#FF0000][b]bbDKP v2 — must-have:[/b] Build the guild points system on bbAccounts, recording each points change as a transaction. Development is at an early stage: 2.0.0-alpha2.[/color]
+[*][color=#FF0000][b]Raid recording and imports — must-have:[/b] Build tools to record raids and import raid data. Work has not started.[/color]
+[*][color=#BF40FF][b]bbPoints v2 — should-have:[/b] Rebuild bbPoints to use bbAccounts.[/color]
+[/list]
+
+[hr][/hr]
+
+[b]More details and feedback[/b]
+
+For feature comparisons, dependencies and notes covering related projects, see the [url=https://avatharbe.github.io/bbguild/roadmap-2.x/]full technical roadmap[/url].
+
+Questions or suggestions? Reply below. You can also report bugs and request features in the [url=https://github.com/avatharbe/bbguild/issues]bbGuild issue tracker[/url].
