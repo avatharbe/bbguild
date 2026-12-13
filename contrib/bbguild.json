@@ -1,8 +1,8 @@
 {
    "unstable":{
       "3.3":{
-         "current":"2.1.0",
-         "download":"https://github.com/avatharbe/bbguild/releases/tag/v2.1.0",
+         "current":"2.2.0",
+         "download":"https://github.com/avatharbe/bbguild/releases/tag/v2.2.0",
          "announcement":"https://www.avathar.be/forum/viewtopic.php?t=4650",
          "eol":null,
          "security":false
@@ -10,8 +10,8 @@
    },
    "stable":{
       "3.3":{
-         "current":"2.1.0",
-         "download":"https://github.com/avatharbe/bbguild/releases/tag/v2.1.0",
+         "current":"2.2.0",
+         "download":"https://github.com/avatharbe/bbguild/releases/tag/v2.2.0",
          "announcement":"https://www.avathar.be/forum/viewtopic.php?t=4650",
          "eol":null,
          "security":false

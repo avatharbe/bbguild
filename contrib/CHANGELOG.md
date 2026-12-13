@@ -1,12 +1,16 @@
 # Changelog
 
-## 2.2.0 (unreleased)
+## 2.2.0 13/12/2026
   - [NEW] Main character (#231, #368) — members can choose a main character (UCP character list "Set as main", or the "Main character" profile field); it shows next to their posts (PBWoW3 layout on PBWoW3, a simpler block on other styles) and on their profile; the data comes from the synced player table
   - [NEW] Events `avathar.bbguild.main_character_display` and `avathar.bbguild.main_character_changed` for the main character (see `contrib/Events.md`)
+  - [NEW] Player statistics on the player page (#289) — equipment slots, player skills, and achievements displayed on the character detail page, fed by the character-sync pipeline
+  - [FIX] Roster images render broken when a game plugin asset is missing (#389) — `portal/modules/roster.php` built every image URL straight from a DB value with no existence check; class, race, and roster-class images now fall back to a placeholder instead of rendering a broken `<img>` tag. This is the shared root cause behind the per-plugin icon-ticket cluster (bbguildeq#7, bbguildeq2#7, bbguildffxiv#4, bbguildgw2#7, bbguildlineage2#3/#7, bbguildlotro#3, bbguildswtor#3)
+  - [FIX] Every game plugin's `<game>_unknown.png` fallback icon was missing (#391) — the `class_id` 0 "unknown" placeholder each installer seeds never had a matching file in `class_images/` or `roster_classes/`; icons authored and shipped across all 9 plugins
   - [FIX] ACP add/edit player: changing the guild reloads its ranks, and changing the game reloads its races and classes again. The form called scripts from the old bbDKP layout that no longer exist; it now uses the extension's own lookup routes. The unused faction lookup in the race form is removed (#397)
   - [FIX] ACP and player page templates escape the values they put into JavaScript; translations with an apostrophe no longer break the ACP form alerts (#396)
-  - [CHG] The version check reads `contrib/bbguild.json` from this repository on GitHub instead of avathar.be; the file is updated in each release commit (#394)
   - [FIX] ACP game editor: saving factions, roles, races, classes, specs and game settings, and resetting or deleting a game, now check the form key; deleting a faction, role, race, class or spec from its link asks for confirmation first (#395)
+  - [CHG] Character tab: "Guild Join date" and "Last Update" moved to the bottom of the info list (#385) — they were positioned between Status and the linked-user field; now below all other fields as lower-priority metadata
+  - [CHG] The version check reads `contrib/bbguild.json` from this repository on GitHub instead of avathar.be; the file is updated in each release commit (#394)
 
 ## 2.1.0 22/09/2026
   - [NEW] Portal page-level guild tabs (#360) — `bb_portal_tabs` table + `module_tab` axis on `bb_portal_modules` so a guild's portal page can have more than one tab, each with its own independently column-organized set of modules; renderer resolves the active tab and emits a tab bar between the guild header and the portal grid; ACP tab CRUD; `/guild/{tab}/{guild_id}` route reuses the previously-ignored page-slug segment.

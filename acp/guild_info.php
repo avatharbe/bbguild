@@ -26,7 +26,7 @@ class guild_info
 		return array(
 			'filename'    => '\avathar\bbguild\acp\guild_module',
 			'title'        => 'ACP_BBGUILD_PLAYER',
-			'version'    => '2.0.0',
+			'version'    => '2.2.0',
 			'modes'        => array(
 				'addguild'        => array(
 					'title' => 'ACP_BBGUILD_GUILD_ADD',

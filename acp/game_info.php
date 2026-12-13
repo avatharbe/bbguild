@@ -26,7 +26,7 @@ class game_info
 		return array(
 			'filename'    => '\avathar\bbguild\acp\game_module',
 			'title'        => 'ACP_BBGUILD_MAINPAGE',
-			'version'    => '2.0.0',
+			'version'    => '2.2.0',
 			'modes'        => array(
 				'listgames'        => array(
 					'title' => 'ACP_BBGUILD_GAME_LIST',
