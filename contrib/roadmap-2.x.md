@@ -1,6 +1,6 @@
 # bbGuild Family Roadmap (2.x)
 
-*Updated 2026-12-13 (2.2.0-rc1 released). Working copy: `ext/avathar/bbguild` (+ plugins). Reconciled with GitHub milestones.*
+*Updated 2026-12-14 (2.2.0-rc1 released, rc2 for bbguildwow). Working copy: `ext/avathar/bbguild` (+ plugins). Reconciled with GitHub milestones.*
 
 ## North star
 
@@ -15,7 +15,7 @@ Releases are a **coordinated train** across bbGuild core + all 9 game plugins �
 
 **2.1.0 shipped and was publicly released 2026-09-22** — core [`v2.1.0`](https://github.com/avatharbe/bbguild/releases/tag/v2.1.0) plus a `v2.1.0` Release on all 8 non-WoW plugins and [`v2.1.1`](https://github.com/avatharbe/bbguildwow/releases/tag/v2.1.1) on bbguildwow (a same-day patch for equipment-sync stalls found in manual verification; its own `v2.1.0` tag has no separate Release object, 2.1.1 supersedes it). All 10 repos: milestone closed, CI green on `main`, nothing unpushed. The author published the per-release forum posts and did an SEO pass the same day, which also closes out the 2.0.0 announcement that had been left outstanding.
 
-**2.2.0-rc1 released 2026-12-13** — core [`v2.2.0-rc1`](https://github.com/avatharbe/bbguild/releases/tag/v2.2.0-rc1). Main character in the forum profile (#231, #368), player statistics (#289), roster image fallback (#389), unknown-icon fallback (#391), ACP security/quality fixes (#394–#397), character tab field reorder (#385). Milestone 2.2.0: 16 items closed, 0 open; milestone stays open for the rc1→stable version-number bump. #279 (chart visualization) and #388 (activity feed) moved to 2.3.0. **New features are at 2.3.0.** Cadence ~6 weeks.
+**2.2.0-rc1 released 2026-12-13** — core [`v2.2.0-rc1`](https://github.com/avatharbe/bbguild/releases/tag/v2.2.0-rc1). Main character in the forum profile (#231, #368), player statistics (#289), roster image fallback (#389), unknown-icon fallback (#391), ACP security/quality fixes (#394–#397), character tab field reorder (#385). Milestone 2.2.0: 16 items closed, 0 open; milestone stays open for the rc1→stable version-number bump. #279 (chart visualization) and #388 (activity feed) moved to 2.3.0. **bbguildwow `v2.2.0-rc2` tagged 2026-12-14** — fixes avatar propagation on claim (#60) and OOM in batch sync (#59), plus CSRF/JS-escaping security hardening (EHM 1.5.0). **New features are at 2.3.0.** Cadence ~6 weeks.
 
 **Scope of this document:** the **bbGuild family** — core, game plugins, and guild-facing extensions (events/RSVP, Discord, Gameworld). The **DKP & accounting family** (bbAccounts, bbDKP, raid logging) is a **separate roadmap/topic** — summarized at the bottom for context only.
 
@@ -46,6 +46,10 @@ Status: ✅ have · ◑ partial · ⬜ gap. "Owner" = which repo delivers it.
 | Battle.net API modernization | — | ◑ | — | ◑ working | wow | 2.3.0 |
 | bbGuild API surface (events + read API) | — | ◑ bbDKP-api idea | ◑ | ◑ events shipped (#370 phase 1) | core | 2.1.0 (#370 phase 1, shipped); 2.3.0 (#370 phase 2 — read API, still open) |
 | Spec build analysis | ⬜ | ⬜ | ◑ | ⬜ | wow | 2.3.0 (#286) |
+| Widget dashboard layout | ⬜ | ⬜ | ✅ | ⬜ | core | 2.3.0 (#404 — portal redesign) |
+| Audit / iLvl leaderboard | ⬜ | ⬜ | ✅ | ⬜ | core module + wow | 2.3.0 (#405) |
+| Teams (named raid/group rosters) | ⬜ | ⬜ | ✅ | ⬜ | core | future (#406) |
+| phpBB 4 compatibility | — | — | — | ⬜ 190+ deprecated sites | core + plugins | 2.3.0 phase 1 (#407) |
 | Plugin spec data (8 non-WoW) | — | — | — | ◑ WoW only (rest have researched data already, see #367) | plugins | **parked** (#367, inactive — scope undefined) |
 | DKP / points | ⬜ | ✅ | ✅ | ◑ *separate track* | bbDKP/bbAccounts/bbPoints | see below |
 | Raid logging + importer | ⬜ | ◑(Raidtracker) | ◑ | ⬜ | *DKP track* | see below |
@@ -97,16 +101,22 @@ Headline: main character in the forum profile, roster image hardening, ACP secur
 - Milestone stays open for the rc1→stable version-number bump (no code change expected, matching the 2.0.0 precedent)
 - **Moved to 2.3.0:** #279 (chart visualization), #388 (activity feed), #230 (professions), Events/RSVP calendar
 
-### 2.3.0 — integrations + deferred 2.2.0 scope · due 2027-01-15
+### 2.3.0 — integrations, portal redesign, phpBB 4 prep · due 2027-01-15
+- **#404** portal redesign: widget-based guild dashboard — CSS Grid layout, widget card restyle, guild header stats strip. Benchmarked against guildsofwow.com. Three phases: A (template/CSS only), B (new modules), C (header enrichment). Design doc: `contrib/design-portal-redesign.md`
+- **#405** audit / iLvl leaderboard portal module — compact widget showing top-N characters by equipped item level. Part of #404 Phase B
+- **#407** phpBB 4 compatibility, phase 1 (dual-compatible cleanup) — replace `$user->lang[]` (18 sites), `get_username_string()` (4), eliminate `global $` (33), raise PHP min to 8.2, widen composer `soft-require` to `<4.1.0@dev`. All 3.3-safe. Design doc: `contrib/design-phpbb4-compat.md`
 - **#370** expose a bbGuild API surface (phpBB events + read API) — the decoupling/integration layer for the whole family; revives the 2012 bbDKP-API idea; Discord/Gameworld are its first consumers
-- **#279** guild-statistics chart visualization + optional build list (moved from 2.2.0)
-- **#388** guild activity feed portal module (moved from 2.2.0)
+- **#279** guild-statistics chart visualization + optional build list (moved from 2.2.0) — slots into #404's right sidebar as the "Guild Insights" widget
+- **#388** guild activity feed portal module (moved from 2.2.0) — slots into #404's center column
 - **#230** professions (moved from 2.2.0)
 - **Events / RSVP calendar** — new extension (moved from 2.2.0; top GoW gap; Raidplanner MOD prior art — guild-specific raid signup/roster management + bbDKP integration)
 - **Discord integration** — new extension; **open question, not decided**
 - **Gameworld#16** — port existing `avatharbe/Gameworld` repo from its old phpBB 3.0 MOD to a 3.3 extension (boss/zone progress); milestoned 2.3.0
 - Battle.net API modernization
 - **#286** spec build analysis
+
+### Future (unmilestoned)
+- **#406** teams: named raid/group rosters — team CRUD, member assignment, portal widget, dedicated teams page. MVP scope defined; auto-managed teams and event sign-ups deferred. GoW parity gap.
 
 ## Game plugins (milestone-locked)
 
@@ -188,9 +198,14 @@ Roughly **168 assets** remain unsourced after the 2026-09-24 icon cluster: bbgui
 - bbTips (`bonus=` attribute, #363) is a **separate extension** from the 9-plugin train. The `bonus=` support the 2.1.0 gear tooltips depend on ships in bbTips **2.0.0-rc3** (tagged `v2.0.0-rc3`, `BBTIPS_VERSION = '2.0.0-rc3'`) — released as an RC, not unreleased. The only gap is bookkeeping: no GitHub Release object exists for `v2.0.0-rc2`/`v2.0.0-rc3`, so the releases page still advertises `v1.0.7` (2015) as latest — the same state core's 2.0.0 tags were in until 2026-09-14. Publishing Release objects for the rc tags is the follow-up; cutting bbTips 2.0.0 stable is its own separate decision.
 
 ## Next steps
-1. **2.2.0-rc1 is out** — tagged `v2.2.0-rc1` 2026-12-13, GitHub Release published. Manual testing pass pending before the rc1→stable bump (version-number-only commit, matching the 2.0.0 precedent). Milestone stays open for that bump.
-2. **2.1.0 is done** — tagged, Released on all 10 repos, milestone closed (0 open), CI green, forum posts + SEO published 2026-09-22.
+1. **2.2.0 stable pending** — rc1 tagged 2026-12-13 (core), rc2 tagged 2026-12-14 (bbguildwow — avatar propagation #60, OOM #59, CSRF/JS hardening). Manual testing pass pending before the rc→stable bump.
+2. **2.3.0 planning underway** — three new design docs + issues filed 2026-12-14:
+   - **#404** portal redesign (widget dashboard, `contrib/design-portal-redesign.md`)
+   - **#405** audit / iLvl leaderboard module
+   - **#406** teams (unmilestoned, future)
+   - **#407** phpBB 4 compat phase 1 (`contrib/design-phpbb4-compat.md`)
 3. **Icon cluster — code half done 2026-09-24**, 8 PRs merged across core + 7 plugins, 3 issues closed, CI green everywhere (see the icon-cluster subsection under Game plugins). Everything still open needs **artwork**: it is now a sourcing/commissioning task, not a coding one, and #389's fallback means none of it renders broken in the meantime.
 4. **Execute the icon artwork sourcing** per the decision above (community wikis, with attribution) — ~168 assets. Suggested order: the 9 `<game>_unknown.png` first (#391: authored, no sourcing needed, and they complete #389's fallback chain), then the small batches that finish a set outright (swtor 1, eq2 2, gw2 2, lotro 5, ffxiv 10), then bbguildffxi's 26, then bbguildlineage2's 122 last since it is the largest and the least visible per asset. Each batch needs its plugin's `contrib/ATTRIBUTION.md` entry in the same PR.
 5. Stand up epics/repos for the 2.3.0 new extensions (Events/RSVP first).
 6. GW2 API v2 roster sync (gw2#9) — re-scoped to roster-only (name/rank/join date), key-linking split off separately; needs its own design pass before work starts.
+7. **phpBB 4 alpha testing** — install phpBB 4.0.0-a2 in a test environment, attempt to enable bbGuild, and document every break. Feeds into #407's phase 2 planning.
