@@ -380,6 +380,56 @@ class admin_games
 			trigger_error(sprintf($this->language->lang('ADMIN_INSTALLED_GAME_SUCCESS'), $new_game_name) . $link, E_USER_NOTICE);
 		}
 
+		// Install a plugin-provided game
+		if ($this->request->is_set_post('installplugingame'))
+		{
+			if (!check_form_key('avathar/bbguild'))
+			{
+				trigger_error($this->language->lang('FORM_INVALID') . $link, E_USER_WARNING);
+			}
+
+			$plugin_game_id = $this->request->variable('plugin_game_id', '');
+			$region          = $this->request->variable('plugin_region_id', 'eu');
+
+			if ($plugin_game_id === '' || !$this->game_registry->has($plugin_game_id))
+			{
+				trigger_error($this->language->lang('ADMIN_INSTALL_GAME_FAILED') . $link, E_USER_WARNING);
+			}
+
+			if (isset($installed[$plugin_game_id]))
+			{
+				trigger_error(sprintf($this->language->lang('ERROR_GAME_EXISTS'), $plugin_game_id) . $link, E_USER_WARNING);
+			}
+
+			$games->game_id = $plugin_game_id;
+			$games->setRegion($region);
+			$games->install_game();
+
+			$provider = $this->game_registry->get($plugin_game_id);
+			meta_refresh(3, append_sid("index.$this->php_ext", 'i=-avathar-bbguild-acp-game_module&amp;mode=listgames'));
+			trigger_error(sprintf($this->language->lang('ADMIN_INSTALLED_GAME_SUCCESS'), $provider->get_game_name()) . $link, E_USER_NOTICE);
+		}
+
+		// Plugin games available to install (not yet installed)
+		$plugin_installable = [];
+		foreach ($this->game_registry->get_installable_games() as $gid => $gname)
+		{
+			if (!isset($installed[$gid]))
+			{
+				$plugin_installable[$gid] = $gname;
+			}
+		}
+		foreach ($plugin_installable as $gid => $gname)
+		{
+			$this->template->assign_block_vars('plugin_game_row', array(
+				'VALUE'  => $gid,
+				'OPTION' => $gname,
+			));
+		}
+		$this->template->assign_vars(array(
+			'S_PLUGIN_GAMES' => !empty($plugin_installable),
+		));
+
 		// Installed games table
 		$row_count = 0;
 		foreach ($this->gamelist as $game)

@@ -57,6 +57,43 @@
 </fieldset>
 {% endif %}
 
+{% if S_PLUGIN_GAMES %}
+<fieldset>
+    <legend>{{ lang('ADD_PRECONFIGGAME') }}</legend>
+    <form method="post" action="{{ U_ACTION }}">
+        <dl>
+            <dt><label for="plugin_game_id">{{ lang('ADD_PRECONFIGGAME') }}:</label></dt>
+            <dd>
+                <select id="plugin_game_id" name="plugin_game_id" class="input">
+                    {% for plugin_game_row in loops.plugin_game_row %}
+                    <option value="{{ plugin_game_row.VALUE }}">{{ plugin_game_row.OPTION }}</option>
+                    {% endfor %}
+                </select>
+            </dd>
+        </dl>
+
+        <dl>
+            <dt><label for="plugin_region_id">{{ lang('REGION') }}:</label></dt>
+            <dd>
+                <select id="plugin_region_id" name="plugin_region_id" class="input">
+                    {% for region_row in loops.region_row %}
+                    <option value="{{ region_row.VALUE }}"{{ region_row.SELECTED }}>{{ region_row.OPTION }}</option>
+                    {% endfor %}
+                </select>
+            </dd>
+        </dl>
+
+        <dl>
+            <dt>&nbsp;</dt>
+            <dd>
+                <input type="submit" name="installplugingame" value="{{ lang('INSTALL') }}" class="button1"/>
+                {{ S_FORM_TOKEN }}
+            </dd>
+        </dl>
+    </form>
+</fieldset>
+{% endif %}
+
 <fieldset>
     <legend>{{ lang('ADD_GAME') }}</legend>
     <form id="acp_listgames" method="post" action="{{ U_ACTION }}">
