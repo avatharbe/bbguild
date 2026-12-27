@@ -19,13 +19,15 @@ Originally forked as bbDKP from EQDKP to phpBB 3.0 in 2008, the 2.0 version has 
 
 ## Features
 
+Features added to bbGuild core after 2.0.0 are marked with the version that introduced them.
+
 ### Guild Portal
-- **Tabbed portal pages** — a guild's portal can have multiple pages (e.g. "Overview", "Roster", "Rules"), each with its own independently organized layout
+- **Tabbed portal pages** *(since 2.1.0)* — a guild's portal can have multiple pages (e.g. "Overview", "Roster", "Rules"), each with its own independently organized layout
 - **Block-based layout** — configurable per tab, with a 4-column layout (top, center, right, bottom)
 - **Built-in modules** — Message of the Day, Roster, Recruitment, Guild Statistics
 - **Guild-scoped** — each guild gets its own portal layout, independently configured
 - **Module plugin system** — extensible via tagged services; add custom portal modules from other extensions
-- **ACP management** — add, remove, reorder tabs and modules, move between columns, and enable/disable modules per guild
+- **ACP management** — add, remove, reorder tabs and modules, move between columns, and enable/disable modules per guild (tabs since 2.1.0)
 - **Default layout template** — new guilds inherit a default module configuration
 
 ### Guild Management
@@ -35,7 +37,7 @@ Originally forked as bbDKP from EQDKP to phpBB 3.0 in 2008, the 2.0 version has 
 
 ### Roster
 - **Full guild roster** — sortable player list with class, race, rank, spec, and level
-- **Player profiles** — detailed character view with gear, stats, and guild history, organized into a tab bar (Character plus any tabs game plugins register, e.g. Talents/Achievements) with a Guild tab linking back to the guild's own portal page
+- **Player profiles** — detailed character view with gear, stats, and guild history, organized into a tab bar (Character plus any tabs game plugins register, e.g. Talents/Achievements) with a Guild tab linking back to the guild's own portal page (tab bar since 2.1.0)
 - **Character management** — add, edit, delete, and claim characters via ACP and UCP
 - **Rank management** — define custom guild ranks with display preferences
 
@@ -58,7 +60,7 @@ Originally forked as bbDKP from EQDKP to phpBB 3.0 in 2008, the 2.0 version has 
 - **Per-game data** — classes, races, factions, and roles are fully configurable per game
 
 ### Administration (ACP)
-- **Portal management** — configure portal tabs and modules per guild (add, remove, reorder, toggle)
+- **Portal management** — configure portal tabs and modules per guild (add, remove, reorder, toggle; tabs since 2.1.0)
 - **Game management** — install, configure, and remove game definitions
 - **Guild management** — create and edit guilds, assign games and realms
 - **Player management** — full CRUD for characters, batch operations, rank sorting
@@ -68,6 +70,7 @@ Originally forked as bbDKP from EQDKP to phpBB 3.0 in 2008, the 2.0 version has 
 ### User Control Panel (UCP)
 - **Character claiming** — users can link forum accounts to guild characters
 - **Character editing** — update your own character details
+- **Main character** *(since 2.2.0)* — choose a main character from your UCP character list or profile settings; it is shown next to your forum posts and on your profile
 - **Permission-based access** — granular permissions for claim, add, edit, and delete
 
 ### Localization
