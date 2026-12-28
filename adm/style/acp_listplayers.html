@@ -70,6 +70,8 @@
         <input type="hidden" name="start" value="{{ START }}" />
 
         {% if loops.players_row|length %}
+        <fieldset>
+        <legend><i class="fa fa-users" aria-hidden="true"></i> {{ lang('ROSTER') }}</legend>
         <div class="pagination">
             {% if loops.pagination|length %}
             {% INCLUDE 'pagination.html' %}
@@ -161,6 +163,7 @@
 
         <fieldset class="quick" style="float: {{ S_CONTENT_FLOW_BEGIN }};">
             <input class="button1" name="playeradd" type="submit" value="{{ lang('ADD_PLAYER') }}" title="{{ lang('ADD_PLAYER') }}"/>
+        </fieldset>
         </fieldset>
 
         {% else %}

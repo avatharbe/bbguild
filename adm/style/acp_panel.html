@@ -21,8 +21,9 @@
 {% endif %}
 {% endif %}
 
+<fieldset>
+<legend><i class="fa fa-bar-chart" aria-hidden="true"></i> {{ lang('STATISTICS') }}</legend>
 <table class="table1 zebra-table fixed-width-table">
-    <caption>{{ lang('STATISTICS') }}</caption>
     <col class="col1" /><col class="col2" /><col class="col1" /><col class="col2" />
     <thead>
     <tr>
@@ -58,8 +59,11 @@
 
     </tbody>
 </table>
+</fieldset>
 
 {% if loops.plugin_row|length %}
+<fieldset>
+<legend><i class="fa fa-puzzle-piece" aria-hidden="true"></i> {{ lang('PLUGINS_INSTALLED') }}</legend>
 <table cellspacing="1">
     <col class="col1" /><col class="col2" />
     <thead>
@@ -82,13 +86,13 @@
     {% endfor %}
     </tbody>
 </table>
+</fieldset>
 {% endif %}
 
-
 {% if loops.actions_row|length %}
-
+<fieldset>
+<legend><i class="fa fa-history" aria-hidden="true"></i> {{ lang('NEW_ACTIONS') }}</legend>
 <table cellspacing="1">
-    <caption>{{ lang('NEW_ACTIONS') }}</caption>
     {% for actions_row in loops.actions_row %}
     {% if actions_row.S_ROW_COUNT is even %}
     <tr class="row1">{% else %}<tr class="row2">{% endif %}
@@ -100,8 +104,7 @@
 </tr>
     {% endfor %}
 </table>
+</fieldset>
 {% endif %}
-
-<br />
 
 {% INCLUDE 'overall_footer.html' %}
