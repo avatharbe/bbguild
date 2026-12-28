@@ -1,6 +1,10 @@
 # bbGuild Architecture
 
-## Overview
+> Based on the [arc42](https://arc42.org) template (v8.2). Sections that
+> don't apply to a phpBB extension are omitted; numbering follows the
+> arc42 convention so the structure is immediately recognizable.
+
+## 1. Introduction and Goals
 
 bbGuild is a guild management extension for phpBB 3.3+. It provides guild
 roster management, character tracking, recruitment, a Message-of-the-Day /
@@ -12,15 +16,33 @@ data, race data, Battle.net-style APIs, character sync) supplied by separate
 - **Entry point:** `ext.php`
 - **Requirements:** PHP >= 8.1, phpBB >= 3.3, GD, cURL
 - **Version:** tracked in the `ext::BBGUILD_VERSION` class constant, not
-  `phpbb_config` — see [Design decisions](#design-decisions-and-rationale)
+  `phpbb_config` — see [section 9](#9-architecture-decisions)
 
-This document is a working architecture reference, not a full arc42 spec —
-it covers system context, component boundaries, the design decisions worth
-remembering the reasoning behind, and the cross-cutting rules that apply
-across the codebase. For column-level database detail, see
+For column-level database detail, see
 [`contrib/database.md`](database.md).
 
-## System Context
+### Stakeholders
+
+| Role | Concern |
+|------|---------|
+| Guild administrator | Configure guilds, games, roster, portal layout via ACP |
+| Guild member | View guild page, claim/manage characters via UCP |
+| Game plugin author | Implement the plugin contract to add a new game |
+| Board administrator | Install/upgrade extension, manage permissions |
+
+## 2. Constraints
+
+| Constraint | Rationale |
+|------------|-----------|
+| phpBB 3.3 extension API | Must use phpBB's DI container, migration system, event dispatcher, template engine, and permission system |
+| No Composer autoloading at runtime | phpBB uses its own class loader; `composer.json` is for metadata and EPV validation only |
+| Extension naming: `bbguild<game>` (no separator) | phpBB's class loader can't handle hyphens; EPV rejects underscores in Composer package names (dropped `bbguild_<game>` in 2.0.0-b4) |
+| `phpbb\di\service_collection` for tagged services | phpBB 3.3 wraps Symfony's container but exposes tagged services only through `service_collection`, not `!tagged_iterator` |
+| Game data seeded interactively, not via migrations | Avoids migration chains that assume a specific game is wanted; same approach as the built-in "Custom" game |
+
+## 3. Context and Scope
+
+### System context
 
 bbGuild core is a standard phpBB 3.3 extension: it registers routes,
 controllers, ACP/UCP modules, an event listener, and a cron task through
@@ -31,52 +53,38 @@ its schema as a chain of `phpbb\db\migration` classes. `ext.php` extends
 child extensions before core disables (`disable_step()`), since a child's
 `services.yml` references core-defined DI parameters that stop existing
 once core is gone — though its hardcoded child list is currently stale
-(see [Known Gaps](#known-gaps-deliberately-out-of-scope)).
+(see [section 11](#11-risks-and-technical-debt)).
+
+### Game plugin system
 
 **Game plugins** — `bbguildwow`, `bbguildgw2`, `bbguildlotro`, `bbguildeq`,
 `bbguildeq2`, `bbguildffxi`, `bbguildffxiv`, `bbguildswtor`,
 `bbguildlineage2` — are themselves separate phpBB extensions living at
-`ext/avathar/bbguild<game>/` (no separator: phpBB's extension class loader
-can't handle a hyphenated directory name, and EPV rejects underscores in a
-composer package name — that's why the family dropped the `bbguild_<game>`
-naming in 2.0.0-b4). Each plugin:
+`ext/avathar/bbguild<game>/`. Each plugin:
 
 - Depends on core through **two independent, deliberately loose-coupled
   mechanisms** — a hard runtime gate and an advisory packaging hint:
   - A hard version gate in its own `ext.php::is_enableable()`: it reads
     `avathar\bbguild\ext::BBGUILD_VERSION` and refuses to enable if core is
-    older than its own `MIN_BBGUILD_VERSION` constant (e.g. `bbguildwow`
-    currently requires `>=2.0.0`). This is the check that's actually
-    enforced.
+    older than its own `MIN_BBGUILD_VERSION` constant.
   - A `composer.json` `"suggest"`/soft-require line naming the same
-    minimum version, which is advisory only — Composer doesn't enforce it
-    the way a hard `require` would, since these packages aren't installed
-    through Composer's dependency resolver in a typical phpBB deployment.
+    minimum version, which is advisory only.
   - Migration `depends_on()` chains are **not** used as a version gate —
     they intentionally pin to whatever core migration first introduced the
     schema the plugin actually needs (a correctness dependency), not to the
     current release. Bumping the version gate and bumping the schema
     dependency are two separate concerns kept in two separate places.
 - Registers a **game provider** (`game_provider_interface`) tagged
-  `bbguild.game_provider` in its own `config/services.yml`, giving core
-  the game's display name, boss/zone URL formats, armor types, regions,
-  and (if it has one) an API client (`game_api_interface`).
+  `bbguild.game_provider` in its own `config/services.yml`.
 - Optionally registers a **character-sync handler**
-  (`character_sync_interface`) tagged `bbguild.character_sync`, letting
-  core's scheduled cron task delegate syncing an individual character back
-  to the plugin that knows how to fetch its data.
+  (`character_sync_interface`) tagged `bbguild.character_sync`.
 - Provides a `game_install_interface` implementation (extending core's
   `abstract_game_install`) that seeds factions/classes/races/roles/specs
-  into the shared reference tables (`bb_factions`, `bb_classes`, `bb_races`,
-  `bb_gameroles`, `bb_specializations`) on demand from ACP — game data is
-  **not** migrated in; it's installed interactively, same as the built-in
-  "Custom" game (`model/games/library/install_custom.php`).
+  into the shared reference tables on demand from ACP.
 
-Both tag collections use `phpbb\di\service_collection` (see
-[Design decisions](#design-decisions-and-rationale) for why, not Symfony's
-`!tagged_iterator`), wrapped by a thin core registry —
-`game_registry`/`character_sync_registry` — that indexes providers/handlers
-by `game_id` for O(1) lookup.
+Both tag collections use `phpbb\di\service_collection`, wrapped by a thin
+core registry — `game_registry`/`character_sync_registry` — that indexes
+providers/handlers by `game_id` for O(1) lookup.
 
 ```mermaid
 flowchart LR
@@ -97,7 +105,47 @@ flowchart LR
     GR -- "get(game_id)" --> WI
 ```
 
-## Component View
+Core also supports a legacy fallback path: if a game's plugin is disabled,
+operations fall through to hardcoded installer code in core (if still
+present). These legacy paths are being removed as the plugin extraction
+completes.
+
+### Game plugin catalog
+
+| Plugin | Game | API |
+|--------|------|-----|
+| `bbguildwow` | World of Warcraft | Battle.net |
+| `bbguildgw2` | Guild Wars 2 | — (GW2 API v2 in progress) |
+| `bbguildlotro` | Lord of the Rings Online | — |
+| `bbguildeq` | EverQuest | — |
+| `bbguildeq2` | EverQuest 2 | — |
+| `bbguildffxi` | Final Fantasy XI | — |
+| `bbguildffxiv` | Final Fantasy XIV | fragile third-party parsers |
+| `bbguildswtor` | Star Wars: The Old Republic | — |
+| `bbguildlineage2` | Lineage 2 | — |
+
+A built-in "Custom" game ships in core itself
+(`model/games/library/install_custom.php`) for boards not tied to a
+specific supported title.
+
+In practice, **8 of the 9 game plugins are pure data-seeding plugins**:
+just a `game/<game>_provider.php` + `game/<game>_installer.php` pair,
+seeding rows into core's shared reference tables. `bbguildwow` is the sole
+exception — it alone has its own API client, cron sync, ACP modules,
+achievements, and an avatar driver (see
+[bbguildwow ARCHITECTURE.md](https://github.com/avatharbe/bbguildwow/blob/main/contrib/ARCHITECTURE.md)).
+
+## 4. Solution Strategy
+
+| Decision | Strategy |
+|----------|----------|
+| Multi-game support | Tagged-service plugin architecture — each game is a separate phpBB extension |
+| Game data management | Interactive seeding from ACP, not migrations — avoids assuming which games a board wants |
+| Character freshness | Core-owned cron delegates to game-specific sync handlers — core knows the schedule, the plugin knows the API |
+| Portal flexibility | Column-based module engine with admin-managed tabs — no hardcoded page layouts |
+| DKP/Accounting separation | Separate extension family (bbAccounts/bbDKP/bbPoints) — different domain, different audience |
+
+## 5. Building Block View
 
 ### Directory structure
 
@@ -105,24 +153,24 @@ flowchart LR
 bbguild/
 ├── acp/                    # ACP module definitions (*_info.php + *_module.php)
 ├── config/                 # DI services, routing, table parameters (YAML)
-├── controller/              # Request controllers (ACP + frontend)
+├── controller/             # Request controllers (ACP + frontend)
 ├── cron/                   # Cron tasks (character_sync)
 ├── event/                  # phpBB event listeners
 ├── language/               # Localization (en, de, fr, it, nl, es_x_tu, pl)
-├── migrations/              # Database migrations (see contrib/database.md)
-├── model/                   # Business logic and data access
-│   ├── admin/               # Utilities: curl, log, constants, util, asset_url_resolver
-│   ├── api/                 # Game API client abstraction (e.g. Battle.net)
-│   ├── games/                # Game registry, character-sync registry, abstract installer
-│   │   └── rpg/               # Classes/races/roles/factions/specialization CRUD
-│   └── player/               # Player, guild, rank, recruitment models
-├── portal/                  # Portal block engine + guild context
-│   └── modules/               # Module infrastructure + built-in modules
-├── styles/                  # Twig templates (prosilver)
-├── ucp/                     # User Control Panel modules
-├── images/                  # UI assets (emblems, icons, progressbar)
-├── contrib/                 # Documentation, diagrams, changelog
-└── tests/                   # Unit tests
+├── migrations/             # Database migrations (see contrib/database.md)
+├── model/                  # Business logic and data access
+│   ├── admin/              # Utilities: curl, log, constants, util, asset_url_resolver
+│   ├── api/                # Game API client abstraction (e.g. Battle.net)
+│   ├── games/              # Game registry, character-sync registry, abstract installer
+│   │   └── rpg/            # Classes/races/roles/factions/specialization CRUD
+│   └── player/             # Player, guild, rank, recruitment models
+├── portal/                 # Portal block engine + guild context
+│   └── modules/            # Module infrastructure + built-in modules
+├── styles/                 # Twig templates (prosilver)
+├── ucp/                    # User Control Panel modules
+├── images/                 # UI assets (emblems, icons, progressbar)
+├── contrib/                # Documentation, diagrams, changelog
+└── tests/                  # Unit tests
 ```
 
 ### Frontend template structure
@@ -182,6 +230,58 @@ Built-in portal modules (tagged `bbguild.portal.module`):
 - `avathar.bbguild.portal.module.roster` — Guild roster (center-only, grid/listing layout switcher, filters, pagination)
 - `avathar.bbguild.portal.module.statistics` — Guild statistics (guild/race/rank breakdowns)
 
+### Module responsibilities and dependencies
+
+| Directory | Owns | Depends on |
+|---|---|---|
+| `controller/` | Frontend route handler (`view_controller`) and the four ACP controllers (`admin_main`, `admin_games`, `admin_guild`, `admin_portal`); AJAX endpoints (`ajax_controller`); shared input validation (`validator`) | `model/`, `portal/` (frontend), phpBB DI services |
+| `model/` | Business logic and data access: `player/` (player, guild, rank, recruitment queries), `games/` (provider/installer/registry interfaces and the game_registry/character_sync_registry DI wiring), `games/rpg/` (classes/races/roles/factions/specialization CRUD), `admin/` (curl client, activity log, request-parsing `util`, asset URL resolver), `api/` (Battle.net-style API client abstraction) | phpBB `dbal`, `config`, `cache` services |
+| `portal/` | The portal rendering engine: `guild_context` (resolves the active guild + header vars), `portal_renderer` (resolves the active tab, assembles enabled modules per column), `columns`/`module_helper`/`module_registry`, and `modules/` (module CRUD `manager`, `database_handler` for layout/config persistence, `module_interface`/`module_base`, and the built-in modules themselves: MOTD, Roster, Recruitment, Statistics) | `model/` for data, phpBB `template` |
+| `event/` | `main_listener`, the single `EventSubscriberInterface` implementation: assigns a global template flag on every page (`core.common`), registers bbGuild's language sets (`core.user_setup`), adds the guild-picker link to the page header (`core.page_header`), and registers the `bbguild` permission category (`core.permissions`) | phpBB core events only |
+| `migrations/` | Schema, seed data, config keys, permissions, and ACP/UCP module registration, as two release-named migration classes — `v200/release_2_0_0.php` and `v210/release_2_1_0.php`, each writing its milestone's full end state directly (see `contrib/database.md`) | phpBB migrator; `v210` `depends_on()` `v200` |
+| `acp/` | ACP module glue: an `*_info.php` (menu registration) + `*_module.php` (mode dispatch) pair per category, delegating the actual work to the matching `controller/admin_*.php` | `controller/`, phpBB `module.manager` |
+| `ucp/` | The single UCP module (`bbguild_module`): character claim/add/update/delete for the logged-in user | `model/player/` |
+| `cron/` | `task/character_sync.php` — the scheduled task described under [section 9](#9-architecture-decisions) | `model/games/character_sync_registry`, `model/player/player` |
+
+Dependency direction is consistently controller/portal/cron → model → phpBB
+core services; `model/` and `portal/` don't call back into `controller/`.
+The one historical exception — `portal`'s `guild_context` used to be
+constructed inline by `view_controller` — was fixed by making it a DI
+service instead of `view_controller` passing itself around as a service
+locator.
+
+### Plugin contract
+
+Every game plugin **must** implement `game_provider_interface` from
+`avathar\bbguild\model\games`:
+
+```php
+interface game_provider_interface
+{
+    public function get_game_id(): string;
+    public function get_game_name(): string;
+    public function get_installer(): game_install_interface;
+    public function get_boss_base_url(): string;
+    public function get_zone_base_url(): string;
+    public function get_images_path(): string;
+    public function has_api(): bool;
+    public function get_api(): ?game_api_interface;
+    public function get_regions(): array;
+    public function get_api_locales(): array;
+    public function get_armor_types(): array;
+}
+```
+
+Optional interfaces:
+
+| Interface | Purpose | Tag |
+|-----------|---------|-----|
+| `specialization_provider_interface` | Class specializations (`get_specializations()`, `get_spec_label()`) | — (checked via `instanceof` on the provider) |
+| `game_api_interface` | External API: guild/character fetch, roster sync, armory URLs | — (returned by `get_api()`) |
+| `game_install_interface` | Seed factions/classes/races/roles; extend `abstract_game_install` | — (returned by `get_installer()`) |
+| `character_sync_interface` | Per-character background sync via core's cron | `bbguild.character_sync` |
+| `player_detail_tab_interface` | Tabs on the player detail page | `bbguild.player_detail_tab` |
+
 ### Routes
 
 Defined in `config/routing.yml`:
@@ -190,7 +290,7 @@ Defined in `config/routing.yml`:
 |---|---|---|
 | `avathar_bbguild_guild` | `/guild/{guild_id}` | `view_controller::handleview` |
 | `avathar_bbguild_00` | `/guild/{page}/{guild_id}` | `view_controller::handleview` (`$page` doubles as the initial tab slug) |
-| `avathar_bbguild_player` | `/guild/{guild_id}/player/{player_id}/{tab_slug}` | `view_controller::playerdetail` (`$tab_slug` is an optional trailing segment, defaulting to empty, which resolves to the Character tab) |
+| `avathar_bbguild_player` | `/guild/{guild_id}/player/{player_id}/{tab_slug}` | `view_controller::playerdetail` |
 | `avathar_bbguild_01` | `/getfaction` | AJAX: faction selector |
 | `avathar_bbguild_02` | `/getguildrank/{guild_id}` | AJAX: rank selector |
 | `avathar_bbguild_03` | `/getplayerList/{game_id}` | AJAX: player list |
@@ -199,57 +299,23 @@ Defined in `config/routing.yml`:
 ### ACP modules
 
 The bbGuild ACP category (`ACP_CAT_BBGUILD`) has three sub-categories,
-registered directly in their final position — including **Game
-settings**, positioned right after General Settings — by
+registered directly in their final position by
 `migrations/v200/release_2_0_0.php`.
 
-| Sub-category (langname → title) | Module (`acp/*_module.php`) | Controller | Modes |
+| Sub-category | Module | Controller | Modes |
 |---|---|---|---|
-| `ACP_BBGUILD_MAINPAGE` → General Settings | `main_module` | `admin_main` | panel (Dashboard), config (Settings), logs (Activity Log) |
-| `ACP_BBGUILD_GAMESETTINGS` → Game settings | `game_module` | `admin_games` | listgames, editgames, addfaction, addrace, addclass, addrole |
-| `ACP_BBGUILD_PLAYER` → Guild and Player management | `guild_module` | `admin_guild` | addguild, editguild, listguilds |
-| `ACP_BBGUILD_PLAYER` → Guild and Player management | `player_module` | `admin_guild` | addplayer, listplayers |
+| General Settings | `main_module` | `admin_main` | panel (Dashboard), config (Settings), logs (Activity Log) |
+| Game settings | `game_module` | `admin_games` | listgames, editgames, addfaction, addrace, addclass, addrole |
+| Guild and Player management | `guild_module` | `admin_guild` | addguild, editguild, listguilds |
+| Guild and Player management | `player_module` | `admin_guild` | addplayer, listplayers |
 
 Notes:
 - **Portal management** is not a standalone ACP module — it is a tab on
   the guild-edit page (`admin_guild::show_editguildportal`, delegating to
-  `admin_portal`), which now also owns tab CRUD (#360).
+  `admin_portal`), which also owns tab CRUD (#360).
 - **Game plugins register their own ACP modules into these categories.**
-  For example `bbguildwow` adds `battlenet_module` (BattleNet API) under
-  **Game settings** and `achievement_module` under **Guild and Player
-  management** (its migrations `depends_on` the core migration that owns
-  the target category).
-
-### Game plugins
-
-| Plugin | Game | API |
-|---|---|---|
-| `bbguildwow` | World of Warcraft | Battle.net |
-| `bbguildgw2` | Guild Wars 2 | - (GW2 API v2 in progress) |
-| `bbguildlotro` | Lord of the Rings Online | - |
-| `bbguildeq` | EverQuest | - |
-| `bbguildeq2` | EverQuest 2 | - |
-| `bbguildffxi` | Final Fantasy XI | - |
-| `bbguildffxiv` | Final Fantasy XIV | fragile third-party parsers |
-| `bbguildswtor` | Star Wars: The Old Republic | - |
-| `bbguildlineage2` | Lineage 2 | - |
-
-A built-in "Custom" game ships in core itself
-(`model/games/library/install_custom.php`) for boards not tied to a
-specific supported title.
-
-In practice, **8 of the 9 game plugins are pure data-seeding plugins**:
-just a `game/<game>_provider.php` + `game/<game>_installer.php` pair (no
-`src/`, controllers, entities, or new DB tables), seeding rows into core's
-shared `bb_classes`/`bb_races`/`bb_factions`/`bb_language`/
-`bb_specializations` tables. `bbguildwow` is the sole exception and is
-treated as the reference implementation for what a full-featured plugin
-looks like — it alone has its own API client, cron sync, ACP modules,
-achievements, and an avatar driver (see `bbguildwow/docs/ARCHITECTURE.md`).
-Plugins whose game has no named "build/spec" layer above their class list
-(eq, eq2, ffxi, ffxiv, lineage2) ship an intentionally empty
-`spec_catalog()` with a documented rationale rather than fabricated data —
-this is a deliberate modeling decision per plugin, not missing work.
+  For example `bbguildwow` adds `battlenet_module` under Game settings
+  and `achievement_module` under Guild and Player management.
 
 ### Log system
 
@@ -262,25 +328,7 @@ render time; `ACTION_*` keys are short labels, `VLOG_*` keys are verbose
 format strings whose first `%s` is always the username resolved from
 `log_userid`. Valid types are enumerated in `log::$valid_action_types`.
 
-### Module responsibilities and dependencies
-
-| Directory | Owns | Depends on |
-|---|---|---|
-| `controller/` | Frontend route handler (`view_controller`) and the four ACP controllers (`admin_main`, `admin_games`, `admin_guild`, `admin_portal`); AJAX endpoints (`ajax_controller`); shared input validation (`validator`) | `model/`, `portal/` (frontend), phpBB DI services |
-| `model/` | Business logic and data access: `player/` (player, guild, rank, recruitment queries), `games/` (provider/installer/registry interfaces and the game_registry/character_sync_registry DI wiring), `games/rpg/` (classes/races/roles/factions/specialization CRUD), `admin/` (curl client, activity log, request-parsing `util`, asset URL resolver), `api/` (Battle.net-style API client abstraction) | phpBB `dbal`, `config`, `cache` services |
-| `portal/` | The portal rendering engine: `guild_context` (resolves the active guild + header vars), `portal_renderer` (resolves the active tab, assembles enabled modules per column), `columns`/`module_helper`/`module_registry`, and `modules/` (module CRUD `manager`, `database_handler` for layout/config persistence, `module_interface`/`module_base`, and the built-in modules themselves: MOTD, Roster, Recruitment, Statistics) | `model/` for data, phpBB `template` |
-| `event/` | `main_listener`, the single `EventSubscriberInterface` implementation: assigns a global template flag on every page (`core.common`), registers bbGuild's language sets (`core.user_setup`), adds the guild-picker link to the page header (`core.page_header`), and registers the `bbguild` permission category (`core.permissions`) | phpBB core events only |
-| `migrations/` | Schema, seed data, config keys, permissions, and ACP/UCP module registration, as two release-named migration classes — `v200/release_2_0_0.php` and `v210/release_2_1_0.php`, each writing its milestone's full end state directly (see `contrib/database.md`) | phpBB migrator; `v210` `depends_on()` `v200` |
-| `acp/` | ACP module glue: an `*_info.php` (menu registration) + `*_module.php` (mode dispatch) pair per category, delegating the actual work to the matching `controller/admin_*.php` | `controller/`, phpBB `module.manager` |
-| `ucp/` | The single UCP module (`bbguild_module`): character claim/add/update/delete for the logged-in user | `model/player/` |
-| `cron/` | `task/character_sync.php` — the scheduled task described under "Character-sync scheduler contract" below | `model/games/character_sync_registry`, `model/player/player` |
-
-Dependency direction is consistently controller/portal/cron → model → phpBB
-core services; `model/` and `portal/` don't call back into `controller/`.
-The one historical exception — `portal`'s `guild_context` used to be
-constructed inline by `view_controller` — was fixed by making it a DI
-service (`avathar.bbguild.guild_context`) instead of `view_controller`
-passing itself around as a service locator (see `CLAUDE.md`'s "#346" fix).
+## 6. Runtime View
 
 ### Frontend request flow
 
@@ -300,32 +348,7 @@ There's no separate "roster page" or "news page" template — the roster,
 news, MOTD, and recruitment views are all portal modules rendered inline on
 whichever tab an ACP admin places them on.
 
-## Design Decisions and Rationale
-
-**Portal tabs on top of columns (#360).** The portal originally had a
-single implicit page per guild, organized into four columns
-(top/center/right/bottom) via `bb_portal_modules.module_column` +
-`module_order`. #360 added `bb_portal_tabs` and a `module_tab` column
-scoping each module to a tab, so a guild can have multiple pages (e.g.
-"Overview", "Roster", "Rules") each with their own independent column
-layout — rather than building a second, parallel page-routing mechanism,
-tabs were layered onto the existing column engine by adding one more
-scoping key. The migration backfills exactly one "Overview"/`welcome` tab
-per existing `guild_id`, so upgrading is a zero-visible-change no-op until
-an admin adds a second tab.
-
-**Character-sync scheduler contract (#361).** Before #361, keeping
-character data current in the source game was entirely manual (an admin or
-the player re-triggering a fetch). #361 added a core-owned cron task
-(`cron/task/character_sync.php`) that periodically picks a small batch of
-the stalest characters (by `player_last_synced`) across every game that has
-*registered a sync handler*, and delegates the actual fetch back to that
-game's own plugin via `character_sync_interface`. Core deliberately knows
-nothing about how any individual game's sync works — it only knows the
-contract (`get_game_id()`, `sync_character(array $player_row): bool`) and
-the registry that maps `game_id → handler`. This makes character sync an
-extension point the same shape as the existing game-provider pattern,
-rather than a WoW-specific feature bolted onto core.
+### Character sync
 
 ```mermaid
 sequenceDiagram
@@ -364,51 +387,7 @@ queries, so `character_sync` builds it lazily inside `run()` (via
 `get_player()`) rather than in the constructor, to avoid paying that cost
 on every board, every minute, indefinitely.
 
-**Specialization system's layered model (#331).** `bb_specializations`
-inserts a layer between class and role: a spec belongs to exactly one
-`(game_id, class_id)` and one `role_id` (e.g. "Frost Mage" is a `class_id`
-Mage spec with `role_id` DPS). This mirrors how these games actually model
-character builds — role alone ("DPS") is too coarse and class alone
-("Mage") doesn't capture the build — without introducing a fourth
-dimension; role and class stay first-class, independent lookup tables
-(`bb_gameroles`, `bb_classes`), and specialization is purely a join between
-them plus a display name/icon/order. `bb_players.player_spec_id` is
-additive: the legacy free-text `player_spec` column stays in place.
-Migrating existing values to `player_spec_id` was tracked separately as
-#331 Phase 5 (later split into its own issue, #381), and was ultimately
-**closed without a migration** — existing installs aren't a support
-concern (clean install is the supported upgrade path), so there's no real
-backlog to backfill in practice. Both columns coexist indefinitely; the
-front-end and ACP roster resolve spec display by preferring
-`player_spec_id` and falling back to the legacy text when it's unset.
-
-**`ext::BBGUILD_VERSION` moved out of `phpbb_config` (#353).** The version
-used to live as a `bbguild_version` row in `phpbb_config`, updated by each
-migration. That had a real bug: a fresh install never `config.add`'d the
-row, it only ever `config.update`'d it, so a clean install had no version
-row at all until the first upgrade ran. Moving the canonical version into a
-PHP class constant (mirroring `avatharbe/recenttopics`'s `ext::RT_VERSION`
-pattern) removes the possibility of an unset/stale config row entirely —
-the version is defined once, in code, and is always correct for whatever
-code is actually deployed. `v200rc1` explicitly removes any leftover
-`bbguild_version` config row for installs upgrading from before this
-change.
-
-**DKP/Accounting kept out of core.** bbAccounts, bbDKP, and bbPoints
-(dragon-kill-point tracking, raid loot logging, and point pools) are
-shipped as entirely separate extensions with their own roadmap, not folded
-into bbguild core. Guild/character/roster management and raid-loot
-accounting are different problem domains with different audiences (every
-guild wants a roster; a much smaller subset wants formal loot-point
-tracking), and coupling them would force every bbGuild install to carry
-DKP's schema and UI whether or not it's used. The DKP line does hard-depend
-back on bbGuild core for guild/character data, but not the reverse — core
-has no knowledge of bbAccounts/bbDKP, and legacy DKP-table lookups (see
-`CLAUDE.md`'s "DKP guard" fix) are defensively wrapped in an existence
-check specifically so core doesn't error out on installs that don't have
-the DKP extension at all.
-
-## Cross-cutting Concerns
+## 8. Crosscutting Concepts
 
 ### Permissions
 
@@ -416,47 +395,87 @@ Six permissions in one ACP category (`bbguild`): `a_bbguild` (ACP access),
 `u_bbguild` (view guild pages), and four character-management permissions
 (`u_charclaim`, `u_charadd`, `u_chardelete`, `u_charupdate`). Default grants
 are a deliberate mix of **role-based** grants (`ROLE_USER_STANDARD`/
-`ROLE_USER_FULL`, `ROLE_ADMIN_FULL`/`ROLE_ADMIN_STANDARD` — the templates
-most installs actually manage permissions through) and **direct per-group**
-grants layered on top for REGISTERED, ADMINISTRATORS, GLOBAL_MODERATORS,
-and GUESTS. The direct grants exist because installs that manage `u_`
-permissions via direct per-group checkboxes instead of the stock role
-templates never inherit a role-based grant at all — that gap was found and
-closed incrementally across `v200rc1` (view access) and `v200rc2`
-(character-management access, needed so the UCP "bbGuild" tab isn't hidden
-for an admin whose primary group isn't REGISTERED). GLOBAL_MODERATORS
-intentionally stays view-only. See `contrib/database.md` if you need the
-full grant matrix; it's also summarized in the README.
+`ROLE_USER_FULL`, `ROLE_ADMIN_FULL`/`ROLE_ADMIN_STANDARD`) and **direct
+per-group** grants layered on top for REGISTERED, ADMINISTRATORS,
+GLOBAL_MODERATORS, and GUESTS. The direct grants exist because installs that
+manage `u_` permissions via direct per-group checkboxes instead of the stock
+role templates never inherit a role-based grant at all — that gap was found
+and closed incrementally across `v200rc1` (view access) and `v200rc2`
+(character-management access). GLOBAL_MODERATORS intentionally stays
+view-only. See `contrib/database.md` for the full grant matrix.
 
 ### Migration and versioning convention
 
 Migrations live in release-named directories, one per shipped minor
-version — `migrations/v200/release_2_0_0.php` and
-`migrations/v210/release_2_1_0.php` — rather than being numbered
-sequentially, dated, or split into the many beta/rc-named files each
-release-line actually developed through. Each of those two migrations
-was **squashed** (#383, matching the 2.0.0 line's earlier squash of its
-own beta chain into `v200b3`) from what had been a longer chain of
-incremental beta/rc migrations, once the release shipped: since existing
-installs are expected to clean-install rather than upgrade through old
-beta history, the squashed migration writes its milestone's full final
-schema/data/permissions/module state directly — e.g. `v200/release_2_0_0.php`
-declares `bb_language.language` as `VCHAR:10` from the start rather than
-`CHAR:2` then widened, and creates the **Game settings** ACP category in
-its final position rather than under General Settings and moved
-afterward. `v210/release_2_1_0.php` depends on `v200/release_2_0_0.php`
-and is the only other migration in the chain. Each migration's
-`effectively_installed()` checks a concrete artifact it itself creates — a
-table, a column, a specific permission grant row — rather than comparing
-against a version string, which is what makes moving the canonical version
-out of `phpbb_config` (#353, above) safe: nothing in the migration chain's
-own logic depends on that config value existing. `depends_on()` forms a
-strict linear chain; each migration only ever depends on its immediate
-predecessor. Downstream game plugins pin their own `depends_on()` to
-these same two class names (a correctness dependency on the schema they
-actually need), not to a version number.
+version — `v200/release_2_0_0.php` and `v210/release_2_1_0.php` — rather
+than being numbered sequentially or dated. Each was **squashed** (#383) from
+a longer chain of incremental beta/rc migrations, once the release shipped:
+since existing installs are expected to clean-install rather than upgrade
+through old beta history, the squashed migration writes its milestone's full
+final schema/data/permissions/module state directly.
 
-## Code Complexity
+Each migration's `effectively_installed()` checks a concrete artifact it
+itself creates (a table, a column, a permission grant row) rather than a
+version string. `depends_on()` forms a strict linear chain; each migration
+only depends on its immediate predecessor. Downstream game plugins pin their
+own `depends_on()` to these class names (a correctness dependency on the
+schema they need), not to a version number.
+
+## 9. Architecture Decisions
+
+**Portal tabs on top of columns (#360).** The portal originally had a
+single implicit page per guild, organized into four columns
+(top/center/right/bottom) via `bb_portal_modules.module_column` +
+`module_order`. #360 added `bb_portal_tabs` and a `module_tab` column
+scoping each module to a tab, so a guild can have multiple pages (e.g.
+"Overview", "Roster", "Rules") each with their own independent column
+layout — rather than building a second, parallel page-routing mechanism,
+tabs were layered onto the existing column engine by adding one more
+scoping key. The migration backfills exactly one "Overview"/`welcome` tab
+per existing `guild_id`, so upgrading is a zero-visible-change no-op until
+an admin adds a second tab.
+
+**Character-sync scheduler contract (#361).** #361 added a core-owned cron
+task that periodically picks the stalest characters and delegates the actual
+fetch back to the game's plugin via `character_sync_interface`. Core
+deliberately knows nothing about how any individual game's sync works — it
+only knows the contract (`get_game_id()`, `sync_character(array $player_row): bool`)
+and the registry that maps `game_id → handler`. This makes character sync
+an extension point the same shape as the game-provider pattern, rather than
+a WoW-specific feature bolted onto core.
+
+**Specialization system's layered model (#331).** `bb_specializations`
+inserts a layer between class and role: a spec belongs to exactly one
+`(game_id, class_id)` and one `role_id` (e.g. "Frost Mage" is a `class_id`
+Mage spec with `role_id` DPS). Role and class stay first-class independent
+lookup tables, and specialization is a join between them plus a display
+name/icon/order. `bb_players.player_spec_id` is additive: the legacy
+free-text `player_spec` column stays in place. Both columns coexist
+indefinitely; the front-end and ACP roster prefer `player_spec_id` and fall
+back to the legacy text when it's unset.
+
+**`ext::BBGUILD_VERSION` moved out of `phpbb_config` (#353).** The version
+used to live as a `bbguild_version` row in `phpbb_config`, updated by each
+migration. That had a real bug: a fresh install never `config.add`'d the
+row, it only ever `config.update`'d it, so a clean install had no version
+at all until the first upgrade ran. Moving the canonical version into a PHP
+class constant removes the possibility of an unset/stale config row
+entirely — the version is defined once, in code, and is always correct for
+whatever code is actually deployed.
+
+**DKP/Accounting kept out of core.** bbAccounts, bbDKP, and bbPoints are
+shipped as entirely separate extensions. Guild/character management and
+raid-loot accounting are different problem domains with different audiences
+(every guild wants a roster; a much smaller subset wants formal loot-point
+tracking). The DKP line hard-depends back on bbGuild core for
+guild/character data, but not the reverse — core has no knowledge of
+bbAccounts/bbDKP, and legacy DKP-table lookups are defensively wrapped in
+existence checks so core doesn't error out on installs without the DKP
+extension.
+
+## 10. Quality
+
+### Code complexity
 
 A cyclomatic-complexity pass (McCabe, per-function decision-point count)
 confirms the architecture on paper: complexity is concentrated almost
@@ -474,14 +493,12 @@ trivial data-seeders (max complexity 7). Core averages 2.85/function
 | 33 | `ucp/bbguild_module.php::main()` |
 
 The top two are both form-building/dispatch methods with many field/mode
-branches inline — reasonable extraction candidates if ever revisited, and
-the same pair `CLAUDE.md`'s #354/#377 bugs already came from.
+branches inline — reasonable extraction candidates if ever revisited.
 
-## Known Gaps / Deliberately Out of Scope
+## 11. Risks and Technical Debt
 
 - **DKP & accounting** is a separate extension family (bbAccounts/bbDKP/
-  bbPoints) with its own roadmap — see
-  [Design decisions](#design-decisions-and-rationale) above.
+  bbPoints) with its own roadmap — see [section 9](#9-architecture-decisions).
 - **Professions and player statistics** (#230, #289) are roadmapped for
   2.2.0 and not implemented yet.
 - **`bb_bosstable`/`bb_zonetable`** have DI table-name parameters wired in
@@ -489,8 +506,8 @@ the same pair `CLAUDE.md`'s #354/#377 bugs already came from.
   but no migration creates them yet — schema is still TBD.
 - **Legacy `player_spec` → `player_spec_id` migration** (#331 Phase 5,
   later #381) was **closed without a migration** — both columns coexist
-  on `bb_players` indefinitely by design, not as an unfinished backlog
-  item; see [Design decisions](#design-decisions-and-rationale) above.
+  on `bb_players` indefinitely by design, not an unfinished backlog item;
+  see [section 9](#9-architecture-decisions).
 - **Game-plugin API coverage is uneven**: only WoW (Battle.net) and GW2
   have first-class APIs; FFXIV relies on fragile third-party parsers; the
   remaining games have no API path and are roster-managed manually.
@@ -499,24 +516,15 @@ the same pair `CLAUDE.md`'s #354/#377 bugs already came from.
   other 7 would be left enabled (and erroring) if core were disabled first.
 - **Two plugin-facing interfaces rely on weak typing where a shared DTO
   would be safer**: `game_install_interface::install()` takes 6 positional
-  params, five same-typed strings (`$game_id, $game_name, $boss_base_url,
-  $zone_base_url, $region`), so nothing catches a plugin passing two of
-  them swapped; `character_sync_interface::sync_character(array
-  $player_row)` hands plugins the raw `bb_players` row, so every plugin's
-  sync handler independently depends on core's exact column names with no
-  shared source of truth. Neither has caused a bug yet, but both would fail
-  silently rather than loudly.
-- **Spec-icon assets are incomplete across several plugins** that do have a
+  params, five same-typed strings, so nothing catches a plugin passing two
+  of them swapped; `character_sync_interface::sync_character(array
+  $player_row)` hands plugins the raw `bb_players` row with no shared
+  source of truth for column names.
+- **Spec-icon assets are incomplete across several plugins** that have a
   real specialization catalog: `bbguildgw2` (27 elite specs),
   `bbguildswtor` (48 disciplines), and `bbguildlotro`'s newly-added
-  Brawler/Mariner classes (0 specs assigned yet) all ship with no icon
-  art — each is self-documented as a follow-up in its own provider/install
-  code, not a silent gap.
+  Brawler/Mariner classes all ship with no icon art.
 - **`bbguildeq`'s README class table doesn't match its installer's actual
   class_id/armor-type mapping** — the README lists classes alphabetically
-  with re-numbered ids (e.g. Bard shown as id 1/Plate), while
-  `game/eq_installer.php` assigns different ids in a different order with
-  different armor types (Bard is actually id 7/Cloth); `bbguildeq2`'s
-  equivalent table is correct. Not caught by CI since it's a docs-only
-  mismatch. (`contrib/cleanup.sql`'s equivalent staleness across the
-  family, previously noted here, has since been fixed.)
+  with re-numbered ids, while `game/eq_installer.php` assigns different ids
+  in a different order with different armor types.
