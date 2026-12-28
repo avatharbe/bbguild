@@ -15,19 +15,28 @@ use PHPUnit\Framework\TestCase;
 
 class character_sync_registry_test extends TestCase
 {
-	private function make_handler(string $game_id): character_sync_interface
+	private function make_handler(string $game_id, array $supported_ids = null): character_sync_interface
 	{
-		return new class($game_id) implements character_sync_interface {
-			private $game_id;
+		$supported = $supported_ids ?? [$game_id];
 
-			public function __construct(string $game_id)
+		return new class($game_id, $supported) implements character_sync_interface {
+			private $game_id;
+			private $supported;
+
+			public function __construct(string $game_id, array $supported)
 			{
 				$this->game_id = $game_id;
+				$this->supported = $supported;
 			}
 
 			public function get_game_id(): string
 			{
 				return $this->game_id;
+			}
+
+			public function get_supported_game_ids(): array
+			{
+				return $this->supported;
 			}
 
 			public function sync_character(array $player_row): bool
@@ -68,6 +77,18 @@ class character_sync_registry_test extends TestCase
 		]);
 
 		$this->assertSame(['wow', 'gw2'], $registry->get_supported_game_ids());
+	}
+
+	public function test_handler_with_multiple_supported_ids_is_indexed_for_each(): void
+	{
+		$wow = $this->make_handler('wow', ['wow', 'wow_forever', 'wow_classic_era']);
+		$registry = new character_sync_registry([$wow]);
+
+		$this->assertSame($wow, $registry->get('wow'));
+		$this->assertSame($wow, $registry->get('wow_forever'));
+		$this->assertSame($wow, $registry->get('wow_classic_era'));
+		$this->assertNull($registry->get('wow_classic_prog'));
+		$this->assertSame(['wow', 'wow_forever', 'wow_classic_era'], $registry->get_supported_game_ids());
 	}
 
 	public function test_empty_registry_reports_no_supported_games(): void

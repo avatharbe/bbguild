@@ -30,6 +30,16 @@ interface character_sync_interface
 	public function get_game_id(): string;
 
 	/**
+	 * All game_id values this handler can sync. The registry indexes the
+	 * handler under each of these, and the cron selects players whose
+	 * game_id is in this list. Plugins with edition-prefixed game_ids
+	 * (e.g. wow_forever) override this to return the full set.
+	 *
+	 * @return string[]
+	 */
+	public function get_supported_game_ids(): array;
+
+	/**
 	 * Sync a single character from this game's external data source.
 	 *
 	 * @param array $player_row The full bb_players row for this character

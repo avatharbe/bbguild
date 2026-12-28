@@ -36,21 +36,30 @@ class character_sync_test extends TestCase
 			->getMock();
 	}
 
-	private function make_handler(string $game_id, \Closure $sync): character_sync_interface
+	private function make_handler(string $game_id, \Closure $sync, array $supported_ids = null): character_sync_interface
 	{
-		return new class($game_id, $sync) implements character_sync_interface {
+		$supported = $supported_ids ?? [$game_id];
+
+		return new class($game_id, $sync, $supported) implements character_sync_interface {
 			private $game_id;
 			private $sync;
+			private $supported;
 
-			public function __construct(string $game_id, \Closure $sync)
+			public function __construct(string $game_id, \Closure $sync, array $supported)
 			{
 				$this->game_id = $game_id;
 				$this->sync = $sync;
+				$this->supported = $supported;
 			}
 
 			public function get_game_id(): string
 			{
 				return $this->game_id;
+			}
+
+			public function get_supported_game_ids(): array
+			{
+				return $this->supported;
 			}
 
 			public function sync_character(array $player_row): bool

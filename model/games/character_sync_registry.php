@@ -35,7 +35,10 @@ class character_sync_registry
 	{
 		foreach ($handlers as $handler)
 		{
-			$this->handlers[$handler->get_game_id()] = $handler;
+			foreach ($handler->get_supported_game_ids() as $gid)
+			{
+				$this->handlers[$gid] = $handler;
+			}
 		}
 	}
 
