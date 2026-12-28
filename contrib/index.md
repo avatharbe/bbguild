@@ -44,17 +44,17 @@ See the full list in the [project README](https://github.com/avatharbe/bbguild#f
 
 Game-specific support is provided by separate extensions:
 
-| Plugin | Game |
-|--------|------|
-| [bbguildwow](https://github.com/avatharbe/bbguildwow) | World of Warcraft (Battle.net API) |
-| [bbguildgw2](https://github.com/avatharbe/bbguildgw2) | Guild Wars 2 |
-| [bbguildlotro](https://github.com/avatharbe/bbguildlotro) | Lord of the Rings Online |
-| [bbguildeq](https://github.com/avatharbe/bbguildeq) | EverQuest |
-| [bbguildeq2](https://github.com/avatharbe/bbguildeq2) | EverQuest 2 |
-| [bbguildffxi](https://github.com/avatharbe/bbguildffxi) | Final Fantasy XI |
-| [bbguildffxiv](https://github.com/avatharbe/bbguildffxiv) | Final Fantasy XIV |
-| [bbguildswtor](https://github.com/avatharbe/bbguildswtor) | Star Wars: The Old Republic |
-| [bbguildlineage2](https://github.com/avatharbe/bbguildlineage2) | Lineage 2 |
+| Plugin | Game | Version |
+|--------|------|---------|
+| [bbguildwow](https://github.com/avatharbe/bbguildwow) | World of Warcraft (Battle.net API) | 2.3.0-dev |
+| [bbguildgw2](https://github.com/avatharbe/bbguildgw2) | Guild Wars 2 | 2.2.0-rc1 |
+| [bbguildlotro](https://github.com/avatharbe/bbguildlotro) | Lord of the Rings Online | 2.2.0-rc1 |
+| [bbguildeq](https://github.com/avatharbe/bbguildeq) | EverQuest | 2.2.0-rc1 |
+| [bbguildeq2](https://github.com/avatharbe/bbguildeq2) | EverQuest 2 | 2.2.0-rc1 |
+| [bbguildffxi](https://github.com/avatharbe/bbguildffxi) | Final Fantasy XI | 2.2.0-rc1 |
+| [bbguildffxiv](https://github.com/avatharbe/bbguildffxiv) | Final Fantasy XIV | 2.2.0-rc1 |
+| [bbguildswtor](https://github.com/avatharbe/bbguildswtor) | Star Wars: The Old Republic | 2.2.0-rc1 |
+| [bbguildlineage2](https://github.com/avatharbe/bbguildlineage2) | Lineage 2 | 2.2.0-rc1 |
 
 ## Contributing
 
