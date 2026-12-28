@@ -6,7 +6,7 @@ your gaming guild's roster, recruitment, and news directly from your forum.
 Originally forked as bbDKP from EQDKP to phpBB 3.0 in 2008, the 2.0 version
 was renamed bbGuild and rebuilt for phpBB 3.3 and PHP 8.x.
 
-**Current version:** 2.1.0 — see the [Changelog](CHANGELOG.md) for what's
+**Current version:** 2.3.0-dev — see the [Changelog](CHANGELOG.md) for what's
 new.
 
 [Get it on GitHub](https://github.com/avatharbe/bbguild){ .md-button }
