@@ -15,7 +15,7 @@
 <form id="acp_editgames2" method="post" action="{{ U_ACTION }}">
     <input type="hidden" name="{{ URI_GAME }}" value="{{ GAME_ID }}" />
     <fieldset>
-        <legend>{{ lang('GAME') }}</legend>
+        <legend><i class="fa fa-gamepad" aria-hidden="true"></i> {{ lang('GAME') }}</legend>
 
         <p>{{ lang('ACP_GAME_EXPLAIN') }}</p>
 
@@ -31,7 +31,7 @@
     </fieldset>
 
     <fieldset>
-        <legend>{{ lang('ACP_GAMESETTINGS') }}</legend>
+        <legend><i class="fa fa-cogs" aria-hidden="true"></i> {{ lang('ACP_GAMESETTINGS') }}</legend>
         <dl>
             <dt><label for="game_name">{{ lang('GAME') }}:</label>{{ lang('GAME_NAME_EXPLAIN') }}</dt>
             <dd><input class="medium" type="text" name="game_name" id="game_name" value="{{ GAME_NAME }}" /><br />
@@ -88,7 +88,7 @@
     </fieldset>
 
     <fieldset>
-        <legend>{{ lang('ACP_LISTFACTION') }}</legend>
+        <legend><i class="fa fa-flag" aria-hidden="true"></i> {{ lang('ACP_LISTFACTION') }}</legend>
 
         <p>{{ lang('ACP_LISTFACTIONS_EXPLAIN') }}</p>
 
@@ -128,7 +128,7 @@
 
     </fieldset>
     <fieldset>
-        <legend>{{ lang('ACP_LISTRACE') }}</legend>
+        <legend><i class="fa fa-users" aria-hidden="true"></i> {{ lang('ACP_LISTRACE') }}</legend>
         <p>{{ lang('ACP_LISTRACE_EXPLAIN') }}</p>
 
         {% if loops.race_row|length %}
@@ -173,7 +173,7 @@
 
     </fieldset>
 
-    <fieldset><legend>{{ lang('ROLES') }}</legend>
+    <fieldset><legend><i class="fa fa-id-badge" aria-hidden="true"></i> {{ lang('ROLES') }}</legend>
         <p>{{ lang('ACP_ROLES_EXPLAIN') }}</p>
 
         {% if loops.role_row|length %}
@@ -219,7 +219,7 @@
 
 
     <fieldset>
-        <legend>{{ lang('ACP_LISTCLASS') }}</legend>
+        <legend><i class="fa fa-shield" aria-hidden="true"></i> {{ lang('ACP_LISTCLASS') }}</legend>
         <p>{{ lang('ACP_LISTCLASS_EXPLAIN') }}</p>
 
         {% if loops.class_row|length %}
@@ -265,7 +265,7 @@
     </fieldset>
 
     <fieldset>
-        <legend>{{ lang('ACP_LISTSPEC') }}</legend>
+        <legend><i class="fa fa-star" aria-hidden="true"></i> {{ lang('ACP_LISTSPEC') }}</legend>
         <p>{{ lang('ACP_LISTSPEC_EXPLAIN') }}</p>
 
         {% if loops.spec_row|length %}

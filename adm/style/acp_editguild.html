@@ -18,7 +18,7 @@
         <form method="post" action="{{ U_EDIT_GUILD }}" onsubmit="return check_form(this)" id="editguild">
             <div class="tablewrap">
                 <fieldset>
-                    <legend>{{ lang('EDIT_GUILD_TITLE') }}</legend>
+                    <legend><i class="fa fa-pencil" aria-hidden="true"></i> {{ lang('EDIT_GUILD_TITLE') }}</legend>
 
                     <dl>
                         <dt><label for="game_id">{{ lang('GAME') }}:</label></dt>
@@ -103,7 +103,7 @@
 
                 {% if HAS_API && F_ENABLGAMEEARMORY %}
                 <fieldset>
-                    <legend>{{ lang('GAMEAPI') }}</legend>
+                    <legend><i class="fa fa-cloud" aria-hidden="true"></i> {{ lang('GAMEAPI') }}</legend>
 
                     <dl>
                         <dt><label for="armory_enabled">{{ lang('ARMORY_ENABLED') }}:</label>{{ lang('ARMORY_ENABLED_GUILD_EXPLAIN') }}</dt>
@@ -144,7 +144,7 @@
                 {% endif %}
 
                 <fieldset>
-                    <legend>{{ lang('BLOCK_MOTD') }}</legend>
+                    <legend><i class="fa fa-bullhorn" aria-hidden="true"></i> {{ lang('BLOCK_MOTD') }}</legend>
                     <dl>
                         <dt><label for="message_of_the_day">{{ lang('BLOCK_MOTD') }}:</label><br /><span>{{ lang('BLOCK_MOTD_EXPLAIN') }}</span></dt>
                         <dd>

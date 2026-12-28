@@ -20,7 +20,7 @@
         <div class="tablewrap">
 
         <fieldset>
-            <legend>{{ lang('ACP_PORTAL_TABS') }}</legend>
+            <legend><i class="fa fa-columns" aria-hidden="true"></i> {{ lang('ACP_PORTAL_TABS') }}</legend>
 
             {% if loops.tab_row|length %}
             <div class="tablewrap">
@@ -76,7 +76,7 @@
         </fieldset>
 
         <fieldset>
-            <legend>{{ lang('ACP_PORTAL_MODULES') }}</legend>
+            <legend><i class="fa fa-th-large" aria-hidden="true"></i> {{ lang('ACP_PORTAL_MODULES') }}</legend>
 
             {% if loops.module_row|length %}
             <div class="tablewrap">
@@ -143,7 +143,7 @@
         </fieldset>
 
         <fieldset>
-            <legend>{{ lang('ACP_PORTAL_ADD_MODULE') }}</legend>
+            <legend><i class="fa fa-plus-circle" aria-hidden="true"></i> {{ lang('ACP_PORTAL_ADD_MODULE') }}</legend>
             <form method="post" action="{{ U_EDIT_GUILDPORTAL }}" id="add_module_form">
                 <input type="hidden" name="{{ ACTION_PARAM }}" value="add" />
                 <input type="hidden" name="guild_id" value="{{ GUILDID }}" />

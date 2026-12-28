@@ -37,7 +37,7 @@
 
 {% if S_INSTALLED%}
 <fieldset>
-    <legend>{{ lang('DEFAULT_GAME') }}</legend>
+    <legend><i class="fa fa-star" aria-hidden="true"></i> {{ lang('DEFAULT_GAME') }}</legend>
     <dl>
         <dt>
             {{ lang('DEFAULT_GAME') }}
@@ -59,7 +59,7 @@
 
 {% if S_PLUGIN_GAMES %}
 <fieldset>
-    <legend>{{ lang('ADD_PRECONFIGGAME') }}</legend>
+    <legend><i class="fa fa-puzzle-piece" aria-hidden="true"></i> {{ lang('ADD_PRECONFIGGAME') }}</legend>
     <form method="post" action="{{ U_ACTION }}">
         <dl>
             <dt><label for="plugin_game_id">{{ lang('ADD_PRECONFIGGAME') }}:</label></dt>
@@ -95,7 +95,7 @@
 {% endif %}
 
 <fieldset>
-    <legend>{{ lang('ADD_GAME') }}</legend>
+    <legend><i class="fa fa-plus-circle" aria-hidden="true"></i> {{ lang('ADD_GAME') }}</legend>
     <form id="acp_listgames" method="post" action="{{ U_ACTION }}">
         <dl>
             <dt><label for="ngame_id">{{ lang('ADD_CUSTOMGAME') }}:</label></dt>
@@ -128,7 +128,7 @@
 
 {% if loops.gamerow|length %}
 <fieldset style="width:80%">
-    <legend>{{ lang('LIST_GAMES') }}</legend>
+    <legend><i class="fa fa-list" aria-hidden="true"></i> {{ lang('LIST_GAMES') }}</legend>
 
     <table width="100%" border="0" cellspacing="1" cellpadding="2">
         <thead>

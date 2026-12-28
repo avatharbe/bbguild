@@ -11,7 +11,7 @@
 	<input type="hidden" name="guild_id" value="{{ GUILD_ID }}" />
 
 	<fieldset>
-		<legend>{{ lang('ACP_PORTAL_MODULE_SETTINGS') }}</legend>
+		<legend><i class="fa fa-cog" aria-hidden="true"></i> {{ lang('ACP_PORTAL_MODULE_SETTINGS') }}</legend>
 		<p>{{ lang('ACP_PORTAL_MODULE_SETTINGS_EXPLAIN') }}</p>
 		<dl>
 			<dt><label for="module_name">{{ lang('ACP_PORTAL_MODULE_NAME') }}:</label></dt>
@@ -27,7 +27,7 @@
 	</fieldset>
 
 	<fieldset>
-		<legend>{{ lang('ACP_PORTAL_ICON_SETTINGS') }}</legend>
+		<legend><i class="fa fa-picture-o" aria-hidden="true"></i> {{ lang('ACP_PORTAL_ICON_SETTINGS') }}</legend>
 		<p>{{ lang('ACP_PORTAL_ICON_SETTINGS_EXPLAIN') }}</p>
 		<dl>
 			<dt><label for="module_image_src">{{ lang('ACP_PORTAL_IMAGE_SRC') }}:</label>
@@ -60,7 +60,7 @@
 	</fieldset>
 
 	<fieldset>
-		<legend>{{ lang('ACP_PORTAL_GROUP_ACCESS') }}</legend>
+		<legend><i class="fa fa-lock" aria-hidden="true"></i> {{ lang('ACP_PORTAL_GROUP_ACCESS') }}</legend>
 		<p>{{ lang('ACP_PORTAL_GROUP_ACCESS_EXPLAIN') }}</p>
 		<dl>
 			<dt><label for="module_group_ids">{{ lang('ACP_PORTAL_GROUP_IDS') }}:</label>
@@ -78,7 +78,7 @@
 
 	{% if S_HAS_MODULE_SETTINGS %}
 	<fieldset>
-		<legend>{{ lang('ACP_PORTAL_MODULE_SPECIFIC') }}</legend>
+		<legend><i class="fa fa-sliders" aria-hidden="true"></i> {{ lang('ACP_PORTAL_MODULE_SPECIFIC') }}</legend>
 		<p>{{ lang('ACP_PORTAL_MODULE_SPECIFIC_EXPLAIN') }}</p>
 		{% for setting in loops.module_settings %}
 		<dl>

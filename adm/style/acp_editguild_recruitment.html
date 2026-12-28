@@ -20,7 +20,7 @@
         <div class="tablewrap">
 
         <fieldset>
-            <legend>{{ lang('ACP_LISTRECRUITS') }}</legend>
+            <legend><i class="fa fa-bullhorn" aria-hidden="true"></i> {{ lang('ACP_LISTRECRUITS') }}</legend>
             <p>{{ lang('RECRUITMENT_BLOCK_EXPLAIN_BELOW') }}</p>
 
             {% if loops.recruit_row|length %}
@@ -81,7 +81,7 @@
         </fieldset>
 
         <fieldset>
-            <legend>{% if S_EDIT_RECRUIT %}{{ lang('ACP_BBGUILD_RECRUIT_EDIT') }}{% else %}{{ lang('ACP_BBGUILD_RECRUIT_ADD') }}{% endif %}</legend>
+            <legend><i class="fa {% if S_EDIT_RECRUIT %}fa-pencil{% else %}fa-plus-circle{% endif %}" aria-hidden="true"></i> {% if S_EDIT_RECRUIT %}{{ lang('ACP_BBGUILD_RECRUIT_EDIT') }}{% else %}{{ lang('ACP_BBGUILD_RECRUIT_ADD') }}{% endif %}</legend>
 
             <form method="post" action="{{ U_EDIT_GUILDRECRUITMENT }}" id="editrecruit">
                 <dl>

@@ -4,7 +4,7 @@
 <p>{{ lang('ACP_BBGUILD_CONFIG_EXPLAIN') }}</p>
 <form method="post" action="{{ U_ACTION }}" id="updateconfig" >
     <fieldset>
-        <legend>{{ lang('MENU_GENERAL') }}</legend>
+        <legend><i class="fa fa-cog" aria-hidden="true"></i> {{ lang('MENU_GENERAL') }}</legend>
 
         <dl>
             <dt><label>{{ lang('BBGUILD_STARTED') }}:</label></dt>
@@ -18,7 +18,7 @@
         </dl>
     </fieldset>
     <fieldset>
-        <legend>{{ lang('PLAYERS') }}</legend>
+        <legend><i class="fa fa-users" aria-hidden="true"></i> {{ lang('PLAYERS') }}</legend>
         <dl>
             <dt><label for="bbguild_user_llimit">{{ lang('LISTPLAYERS_PER_PAGE') }}:</label><br /><span>{{ lang('LISTPLAYERS_PER_PAGE_EXPLAIN') }}</span></dt>
             <dd><input type="text" name="bbguild_user_llimit" id="bbguild_user_llimit" size="20" maxlength="30" value="{{ USER_LLIMIT }}" class="input" />{{ FV_DEFAULT_LLIMIT }}</dd>
@@ -50,7 +50,7 @@
         </dl>
     </fieldset>
     <fieldset>
-        <legend>{{ lang('NEWSBLOCKSETTING') }}</legend>
+        <legend><i class="fa fa-newspaper-o" aria-hidden="true"></i> {{ lang('NEWSBLOCKSETTING') }}</legend>
         <dl>
             <dt><label for="bbguild_user_nlimit">{{ lang('NEWSNUMBER') }}</label><br /><span>{{ lang('NEWSNUMBER_EXPLAIN') }}</span></dt>
             <dd>
@@ -60,7 +60,7 @@
     </fieldset>
     {% if S_BP_SHOW %}
     <fieldset>
-        <legend>{{ lang('BOSSBLOCKSETTING') }}</legend>
+        <legend><i class="fa fa-trophy" aria-hidden="true"></i> {{ lang('BOSSBLOCKSETTING') }}</legend>
         <dl>
             <dt><label for="show_bosspblock">{{ lang('SHOWBOSSBLOCK') }}</label><br />{{ lang('SHOWBOSSBLOCKNOTE') }}</dt>
             <dd>
@@ -70,7 +70,7 @@
     </fieldset>
     {% endif %}
     <fieldset>
-        <legend>{{ lang('ACP_SUBMIT_CHANGES') }}</legend>
+        <legend><i class="fa fa-floppy-o" aria-hidden="true"></i> {{ lang('ACP_SUBMIT_CHANGES') }}</legend>
         {{ S_FORM_TOKEN }}
         {{ S_HIDDEN_FIELDS }}
         <input type="submit" name="submit" value="{{ lang('SUBMIT') }}" class="button1" /> <input type="reset" name="reset" value="{{ lang('RESET') }}" class="button1" />
