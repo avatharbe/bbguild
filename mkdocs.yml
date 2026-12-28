@@ -33,6 +33,7 @@ theme:
 nav:
   - Home: index.md
   - Installation: INSTALL.md
+  - Game Plugins: plugins.md
   - Architecture: architecture.md
   - Database Schema: database.md
   - Events API: Events.md

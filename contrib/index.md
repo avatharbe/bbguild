@@ -34,6 +34,7 @@ See the full list in the [project README](https://github.com/avatharbe/bbguild#f
 ## Where to start
 
 - New to bbGuild? Start with **[Installation](INSTALL.md)**.
+- Looking for a specific game? See **[Game Plugins](plugins.md)**.
 - Want to know how it's built? Read **[Architecture](architecture.md)**.
 - Building an integration or a game plugin? See **[Events API](Events.md)**
   and the architecture doc's game-plugin contract section.
@@ -42,19 +43,21 @@ See the full list in the [project README](https://github.com/avatharbe/bbguild#f
 
 ## Game Plugins
 
-Game-specific support is provided by separate extensions:
+Game-specific support is provided by separate extensions — see the
+**[Game Plugins](plugins.md)** page for each plugin's features, versions,
+and links.
 
 | Plugin | Game | Version |
 |--------|------|---------|
-| [bbguildwow](https://github.com/avatharbe/bbguildwow) | World of Warcraft (Battle.net API) | 2.3.0-dev |
-| [bbguildgw2](https://github.com/avatharbe/bbguildgw2) | Guild Wars 2 | 2.2.0-rc1 |
-| [bbguildlotro](https://github.com/avatharbe/bbguildlotro) | Lord of the Rings Online | 2.2.0-rc1 |
-| [bbguildeq](https://github.com/avatharbe/bbguildeq) | EverQuest | 2.2.0-rc1 |
-| [bbguildeq2](https://github.com/avatharbe/bbguildeq2) | EverQuest 2 | 2.2.0-rc1 |
-| [bbguildffxi](https://github.com/avatharbe/bbguildffxi) | Final Fantasy XI | 2.2.0-rc1 |
-| [bbguildffxiv](https://github.com/avatharbe/bbguildffxiv) | Final Fantasy XIV | 2.2.0-rc1 |
-| [bbguildswtor](https://github.com/avatharbe/bbguildswtor) | Star Wars: The Old Republic | 2.2.0-rc1 |
-| [bbguildlineage2](https://github.com/avatharbe/bbguildlineage2) | Lineage 2 | 2.2.0-rc1 |
+| [bbguildwow](plugins.md#bbguildwow-world-of-warcraft) | World of Warcraft (Battle.net API) | 2.3.0-dev |
+| [bbguildgw2](plugins.md#bbguildgw2-guild-wars-2) | Guild Wars 2 | 2.2.0-rc1 |
+| [bbguildlotro](plugins.md#bbguildlotro-lord-of-the-rings-online) | Lord of the Rings Online | 2.2.0-rc1 |
+| [bbguildeq](plugins.md#bbguildeq-everquest) | EverQuest | 2.2.0-rc1 |
+| [bbguildeq2](plugins.md#bbguildeq2-everquest-2) | EverQuest 2 | 2.2.0-rc1 |
+| [bbguildffxi](plugins.md#bbguildffxi-final-fantasy-xi) | Final Fantasy XI | 2.2.0-rc1 |
+| [bbguildffxiv](plugins.md#bbguildffxiv-final-fantasy-xiv) | Final Fantasy XIV | 2.2.0-rc1 |
+| [bbguildswtor](plugins.md#bbguildswtor-star-wars-the-old-republic) | Star Wars: The Old Republic | 2.2.0-rc1 |
+| [bbguildlineage2](plugins.md#bbguildlineage2-lineage-2) | Lineage 2 | 2.2.0-rc1 |
 
 ## Contributing
 
