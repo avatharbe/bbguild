@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.0-dev
+  - [CHG] ACP visual refresh (#415) — Font Awesome icons on all 36 fieldset legends across 14 ACP templates; `bbguild.css` updated with scoped `#main` styles: gradient buttons, rounded fieldset borders, pill-style legends, modernised select styling
+  - [NEW] ACP Game List: plugin game install dropdown (#6ab30ed3)
+  - [CHG] Promote Portal settings to its own ACP page (#414) *(planned)*
+
 ## 2.2.0-rc1 13/12/2026
   - [NEW] Main character (#231, #368) — members can choose a main character (UCP character list "Set as main", or the "Main character" profile field); it shows next to their posts (PBWoW3 layout on PBWoW3, a simpler block on other styles) and on their profile; the data comes from the synced player table
   - [NEW] Events `avathar.bbguild.main_character_display` and `avathar.bbguild.main_character_changed` for the main character (see `contrib/Events.md`)

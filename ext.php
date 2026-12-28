@@ -20,7 +20,7 @@ use phpbb\extension\base;
  */
 class ext extends base
 {
-	const BBGUILD_VERSION = '2.2.0-rc1';
+	const BBGUILD_VERSION = '2.3.0-dev';
 	const MIN_PHP_VERSION = '8.1.0';
 	const MIN_PHPBB_VERSION = '3.3.0';
 
