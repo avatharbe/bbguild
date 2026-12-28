@@ -41,8 +41,13 @@ $lang = array_merge($lang, [
 	'STAT_NO_DATA'                   => 'Aucune donnée pour le moment.',
 
 	// ACP portal management
-	'ACP_PORTAL_EXPLAIN'             => 'Gérer les modules du portail pour chaque guilde. Ajouter, supprimer, réorganiser et activer/désactiver les blocs.',
+	'ACP_PORTAL_EXPLAIN'             => 'Gérer les onglets et modules du portail pour chaque guilde. Les onglets organisent les modules en pages séparées sur le portail de guilde. Les modules sont les blocs de contenu affichés dans chaque onglet.',
 	'ACP_PORTAL_SELECT_GUILD'        => 'Sélectionner la guilde',
+	'ACP_PORTAL_SELECT_GUILD_EXPLAIN' => 'Choisissez la guilde dont vous souhaitez gérer la disposition du portail. Chaque guilde possède son propre ensemble indépendant d\'onglets et de modules.',
+	'ACP_PORTAL_SELECT_GUILD_PROMPT' => '-- Sélectionner une guilde --',
+	'ACP_PORTAL_TABS_EXPLAIN'        => 'Les onglets apparaissent comme éléments de navigation sur la page du portail de guilde. Les visiteurs peuvent basculer entre les onglets pour voir différents ensembles de modules. Réorganisez les onglets avec les boutons fléchés ; le premier onglet est la vue par défaut.',
+	'ACP_PORTAL_MODULES_EXPLAIN'     => 'Les modules sont les blocs de contenu affichés sur chaque onglet du portail. Utilisez les menus déroulants de colonne et d\'onglet pour déplacer un module, ou les flèches pour réorganiser au sein d\'une colonne. Les modules désactivés conservent leurs paramètres mais sont masqués pour les visiteurs.',
+	'ACP_PORTAL_ADD_MODULE_EXPLAIN'  => 'Ajouter un nouveau bloc de contenu au portail. Choisissez le type de module, dans quelle colonne il apparaît et à quel onglet il appartient.',
 	'ACP_PORTAL_MODULES'             => 'Modules du portail',
 	'ACP_PORTAL_MODULE_NAME'         => 'Module',
 	'ACP_PORTAL_COLUMN'              => 'Colonne',

@@ -41,8 +41,13 @@ $lang = array_merge($lang, [
 	'STAT_NO_DATA'                   => 'Noch keine Daten.',
 
 	// ACP portal management
-	'ACP_PORTAL_EXPLAIN'             => 'Portalmodule pro Gilde verwalten. Blöcke hinzufügen, entfernen, sortieren und aktivieren/deaktivieren.',
+	'ACP_PORTAL_EXPLAIN'             => 'Portaltabs und -module für jede Gilde verwalten. Tabs organisieren Module in separate Seiten im Gildenportal. Module sind die Inhaltsblöcke, die in jedem Tab angezeigt werden.',
 	'ACP_PORTAL_SELECT_GUILD'        => 'Gilde auswählen',
+	'ACP_PORTAL_SELECT_GUILD_EXPLAIN' => 'Wählen Sie die Gilde, deren Portal-Layout Sie verwalten möchten. Jede Gilde hat ihre eigene unabhängige Gruppe von Tabs und Modulen.',
+	'ACP_PORTAL_SELECT_GUILD_PROMPT' => '-- Gilde auswählen --',
+	'ACP_PORTAL_TABS_EXPLAIN'        => 'Tabs erscheinen als Navigationseinträge auf der Gildenportalseite. Besucher können zwischen Tabs wechseln, um verschiedene Module zu sehen. Ordnen Sie Tabs mit den Pfeilschaltflächen neu an; der erste Tab ist die Standardansicht.',
+	'ACP_PORTAL_MODULES_EXPLAIN'     => 'Module sind die Inhaltsblöcke auf jedem Portaltab. Verwenden Sie die Spalten- und Tab-Dropdowns, um ein Modul zu verschieben, oder die Pfeile zum Neuanordnen innerhalb einer Spalte. Deaktivierte Module behalten ihre Einstellungen, sind aber für Besucher verborgen.',
+	'ACP_PORTAL_ADD_MODULE_EXPLAIN'  => 'Fügen Sie dem Portal einen neuen Inhaltsblock hinzu. Wählen Sie den Modultyp, in welcher Spalte er erscheint und zu welchem Tab er gehört.',
 	'ACP_PORTAL_MODULES'             => 'Portalmodule',
 	'ACP_PORTAL_MODULE_NAME'         => 'Modul',
 	'ACP_PORTAL_COLUMN'              => 'Spalte',

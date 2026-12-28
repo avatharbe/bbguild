@@ -41,8 +41,13 @@ $lang = array_merge($lang, [
 	'STAT_NO_DATA'                   => 'Aún no hay datos.',
 
 	// ACP portal management
-	'ACP_PORTAL_EXPLAIN'             => 'Gestiona los módulos del portal para cada gremio. Añade, elimina, reordena y activa/desactiva bloques.',
+	'ACP_PORTAL_EXPLAIN'             => 'Gestiona las pestañas y módulos del portal para cada gremio. Las pestañas organizan los módulos en páginas separadas en el portal del gremio. Los módulos son los bloques de contenido que se muestran en cada pestaña.',
 	'ACP_PORTAL_SELECT_GUILD'        => 'Seleccionar gremio',
+	'ACP_PORTAL_SELECT_GUILD_EXPLAIN' => 'Elige el gremio cuyo diseño del portal deseas gestionar. Cada gremio tiene su propio conjunto independiente de pestañas y módulos.',
+	'ACP_PORTAL_SELECT_GUILD_PROMPT' => '-- Seleccionar un gremio --',
+	'ACP_PORTAL_TABS_EXPLAIN'        => 'Las pestañas aparecen como elementos de navegación en la página del portal del gremio. Los visitantes pueden cambiar entre pestañas para ver diferentes conjuntos de módulos. Reordena las pestañas con los botones de flecha; la primera pestaña es la vista predeterminada.',
+	'ACP_PORTAL_MODULES_EXPLAIN'     => 'Los módulos son los bloques de contenido que se muestran en cada pestaña del portal. Usa los menús desplegables de columna y pestaña para mover un módulo, o las flechas para reordenar dentro de una columna. Los módulos desactivados conservan su configuración pero están ocultos para los visitantes.',
+	'ACP_PORTAL_ADD_MODULE_EXPLAIN'  => 'Añade un nuevo bloque de contenido al portal. Elige el tipo de módulo, en qué columna aparece y a qué pestaña pertenece.',
 	'ACP_PORTAL_MODULES'             => 'Módulos del portal',
 	'ACP_PORTAL_MODULE_NAME'         => 'Módulo',
 	'ACP_PORTAL_COLUMN'              => 'Columna',

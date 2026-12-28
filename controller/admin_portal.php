@@ -83,13 +83,46 @@ class admin_portal
 
 	/**
 	 * Main display: handles actions + renders the module list.
+	 *
+	 * When called with the default action_param (standalone ACP page mode),
+	 * the guild selector is populated and the template 'acp_portal' is returned.
+	 * When called with 'portal_action' (embedded inside guild edit tabs),
+	 * the template 'acp_editguild_portal' is returned.
 	 */
 	public function display(string $action_param = 'action'): string
 	{
 		$this->action_param = $action_param;
+		$standalone = ($action_param === 'action');
 		add_form_key('acp_bbguild_portal');
 
 		$guild_id = $this->request->variable('guild_id', 0);
+
+		// Standalone mode: auto-select the guild when there's only one
+		if ($standalone && !$guild_id)
+		{
+			$guilds = $this->get_guild_list();
+			if (count($guilds) === 1)
+			{
+				$guild_id = (int) $guilds[0]['id'];
+			}
+			else
+			{
+				$this->build_guild_selector($guilds, 0);
+				$this->template->assign_vars([
+					'U_ACTION'  => $this->u_action,
+					'GUILD_ID'  => 0,
+					'S_BBGUILD' => true,
+				]);
+				return 'acp_portal';
+			}
+		}
+
+		if ($standalone)
+		{
+			$guilds = $guilds ?? $this->get_guild_list();
+			$this->build_guild_selector($guilds, $guild_id);
+		}
+
 		$action = $this->request->variable($action_param, '');
 		$module_id = $this->request->variable('module_id', 0);
 		$tab_id = $this->request->variable('tab_id', 0);
@@ -152,7 +185,7 @@ class admin_portal
 				}
 				$this->save_module_config($module_id, $guild_id);
 				trigger_error($this->language->lang('ACP_PORTAL_MODULE_UPDATED') . adm_back_link($this->u_action . '&guild_id=' . $guild_id), E_USER_NOTICE);
-				return 'acp_editguild_portal';
+				return $standalone ? 'acp_portal' : 'acp_editguild_portal';
 
 			case 'add':
 				if (!check_form_key('acp_bbguild_portal'))
@@ -257,7 +290,7 @@ class admin_portal
 			'ACTION_PARAM'     => $this->action_param,
 		]);
 
-		return 'acp_editguild_portal';
+		return $standalone ? 'acp_portal' : 'acp_editguild_portal';
 	}
 
 	/**
@@ -594,5 +627,38 @@ class admin_portal
 		}
 
 		$this->cache->destroy('sql', $this->database_handler->get_table_name());
+	}
+
+	/**
+	 * Get the list of guilds (excluding "Guildless").
+	 *
+	 * @return array [['id' => int, 'name' => string], ...]
+	 */
+	protected function get_guild_list(): array
+	{
+		$sql = 'SELECT id, name FROM ' . $this->guild_table . " WHERE name <> 'Guildless' ORDER BY name ASC";
+		$result = $this->db->sql_query($sql);
+		$guilds = [];
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$guilds[] = $row;
+		}
+		$this->db->sql_freeresult($result);
+		return $guilds;
+	}
+
+	/**
+	 * Populate the guild_row template block for the guild selector.
+	 */
+	protected function build_guild_selector(array $guilds, int $selected_guild_id): void
+	{
+		foreach ($guilds as $guild)
+		{
+			$this->template->assign_block_vars('guild_row', [
+				'GUILD_ID'   => $guild['id'],
+				'GUILD_NAME' => $guild['name'],
+				'S_SELECTED' => ((int) $guild['id'] === $selected_guild_id),
+			]);
+		}
 	}
 }

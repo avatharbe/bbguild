@@ -80,8 +80,6 @@ class admin_guild
 	protected $dispatcher;
 	/** @var portal_database_handler */
 	protected $portal_db_handler;
-	/** @var admin_portal */
-	protected $admin_portal;
 	/** @var asset_url_resolver */
 	protected $asset_resolver;
 
@@ -182,7 +180,6 @@ class admin_guild
 		game_registry $game_registry,
 		dispatcher_interface $dispatcher,
 		portal_database_handler $portal_db_handler,
-		admin_portal $admin_portal,
 		asset_url_resolver $asset_resolver,
 		$bb_games_table,
 		$bb_logs_table,
@@ -225,7 +222,6 @@ class admin_guild
 		$this->game_registry = $game_registry;
 		$this->dispatcher = $dispatcher;
 		$this->portal_db_handler = $portal_db_handler;
-		$this->admin_portal = $admin_portal;
 		$this->asset_resolver = $asset_resolver;
 
 		$this->bb_games_table = $bb_games_table;
@@ -354,10 +350,6 @@ class admin_guild
 		{
 			case 'guildranks':
 				$this->show_editguildranks($updateguild);
-				break;
-
-			case 'guildportal':
-				$this->show_editguildportal($updateguild);
 				break;
 
 			case 'guildrecruitment':
@@ -939,43 +931,6 @@ class admin_guild
 	}
 
 	/**
-	 * Show the edit-guild portal tab.
-	 * Delegates to admin_portal for actions and template rendering.
-	 */
-	public function show_editguildportal(guilds $updateguild): void
-	{
-		$guild_id = $updateguild->getGuildid();
-
-		// Set up the portal controller with the guild edit base URL
-		$base_url = $this->acp_url('i=-avathar-bbguild-acp-guild_module&mode=editguild&action=guildportal&' . constants::URI_GUILD . '=' . $guild_id);
-		$this->admin_portal->set_u_action($base_url);
-
-		$portal_tpl = $this->admin_portal->display('portal_action');
-
-		// Portal configure returns a different template (e.g. acp_portal_config)
-		if ($portal_tpl !== 'acp_editguild_portal')
-		{
-			$this->tpl_name = $portal_tpl;
-			return;
-		}
-
-		// Assign tab URLs
-		$this->template->assign_vars([
-			'L_TITLE'                => $this->user->lang['ACP_EDITGUILD'],
-			'L_EXPLAIN'              => $this->user->lang['ACP_EDITGUILD_EXPLAIN'],
-			'U_EDIT_GUILD'           => $this->acp_url('i=-avathar-bbguild-acp-guild_module&amp;mode=editguild&amp;action=editguild&amp;' . constants::URI_GUILD . '=' . $guild_id),
-			'U_EDIT_GUILDRANKS'      => $this->acp_url('i=-avathar-bbguild-acp-guild_module&amp;mode=editguild&amp;action=guildranks&amp;' . constants::URI_GUILD . '=' . $guild_id),
-			'U_EDIT_GUILDPORTAL'     => $this->acp_url('i=-avathar-bbguild-acp-guild_module&amp;mode=editguild&amp;action=guildportal&amp;' . constants::URI_GUILD . '=' . $guild_id),
-			'U_EDIT_GUILDRECRUITMENT' => $this->acp_url('i=-avathar-bbguild-acp-guild_module&amp;mode=editguild&amp;action=guildrecruitment&amp;' . constants::URI_GUILD . '=' . $guild_id),
-			'GUILD_NAME'             => $updateguild->getName(),
-			'GUILDID'                => $guild_id,
-		]);
-
-		$this->tpl_name = 'acp_editguild_portal';
-		$this->page_title = $this->user->lang['ACP_EDITGUILD'];
-	}
-
-	/**
 	 * Show the edit-guild recruitment tab.
 	 */
 	public function show_editguildrecruitment(guilds $updateguild): void
@@ -1196,7 +1151,6 @@ class admin_guild
 			'RECRUIT_NOTE'           => !empty($edit_recruit) ? $edit_recruit['note'] : '',
 			'U_EDIT_GUILD'           => $this->acp_url('i=-avathar-bbguild-acp-guild_module&amp;mode=editguild&amp;action=editguild&amp;' . constants::URI_GUILD . '=' . $guild_id),
 			'U_EDIT_GUILDRANKS'      => $this->acp_url('i=-avathar-bbguild-acp-guild_module&amp;mode=editguild&amp;action=guildranks&amp;' . constants::URI_GUILD . '=' . $guild_id),
-			'U_EDIT_GUILDPORTAL'     => $this->acp_url('i=-avathar-bbguild-acp-guild_module&amp;mode=editguild&amp;action=guildportal&amp;' . constants::URI_GUILD . '=' . $guild_id),
 			'U_EDIT_GUILDRECRUITMENT' => $this->acp_url('i=-avathar-bbguild-acp-guild_module&amp;mode=editguild&amp;action=guildrecruitment&amp;' . constants::URI_GUILD . '=' . $guild_id),
 		]);
 
@@ -1307,7 +1261,6 @@ class admin_guild
 			'WELCOME_MESSAGE'        => $textarr['text'],
 			'U_EDIT_GUILD'           => $this->acp_url('i=-avathar-bbguild-acp-guild_module&amp;mode=editguild&amp;action=editguild&amp;' . constants::URI_GUILD . '=' . $updateguild->getGuildid()),
 			'U_EDIT_GUILDRANKS'      => $this->acp_url('i=-avathar-bbguild-acp-guild_module&amp;mode=editguild&amp;action=guildranks&amp;' . constants::URI_GUILD . '=' . $updateguild->getGuildid()),
-			'U_EDIT_GUILDPORTAL'     => $this->acp_url('i=-avathar-bbguild-acp-guild_module&amp;mode=editguild&amp;action=guildportal&amp;' . constants::URI_GUILD . '=' . $updateguild->getGuildid()),
 			'U_EDIT_GUILDRECRUITMENT' => $this->acp_url('i=-avathar-bbguild-acp-guild_module&amp;mode=editguild&amp;action=guildrecruitment&amp;' . constants::URI_GUILD . '=' . $updateguild->getGuildid()),
 		));
 
@@ -1368,7 +1321,6 @@ class admin_guild
 			'S_EMBLEM_EXISTS'        => !empty($updateguild->getEmblempath()) && file_exists($this->root_path . $updateguild->getEmblempath()),
 			'U_EDIT_GUILD'           => $this->acp_url('i=-avathar-bbguild-acp-guild_module&amp;mode=editguild&amp;action=editguild&amp;' . constants::URI_GUILD . '=' . $updateguild->getGuildid()),
 			'U_EDIT_GUILDRANKS'      => $this->acp_url('i=-avathar-bbguild-acp-guild_module&amp;mode=editguild&amp;action=guildranks&amp;' . constants::URI_GUILD . '=' . $updateguild->getGuildid()),
-			'U_EDIT_GUILDPORTAL'     => $this->acp_url('i=-avathar-bbguild-acp-guild_module&amp;mode=editguild&amp;action=guildportal&amp;' . constants::URI_GUILD . '=' . $updateguild->getGuildid()),
 			'U_EDIT_GUILDRECRUITMENT' => $this->acp_url('i=-avathar-bbguild-acp-guild_module&amp;mode=editguild&amp;action=guildrecruitment&amp;' . constants::URI_GUILD . '=' . $updateguild->getGuildid()),
 		));
 

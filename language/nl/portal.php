@@ -41,8 +41,13 @@ $lang = array_merge($lang, [
 	'STAT_NO_DATA'                   => 'Nog geen gegevens.',
 
 	// ACP portal management
-	'ACP_PORTAL_EXPLAIN'             => 'Beheer portaalmodules per gilde. Voeg toe, verwijder, herorden en schakel blokken in/uit.',
+	'ACP_PORTAL_EXPLAIN'             => 'Beheer portaaltabs en -modules per gilde. Tabs organiseren modules in afzonderlijke pagina\'s op het gildeportaal. Modules zijn de inhoudsblokken die in elk tabblad worden weergegeven.',
 	'ACP_PORTAL_SELECT_GUILD'        => 'Selecteer gilde',
+	'ACP_PORTAL_SELECT_GUILD_EXPLAIN' => 'Kies van welke gilde je de portaalindeling wilt beheren. Elke gilde heeft een eigen onafhankelijke set tabs en modules.',
+	'ACP_PORTAL_SELECT_GUILD_PROMPT' => '-- Selecteer een gilde --',
+	'ACP_PORTAL_TABS_EXPLAIN'        => 'Tabs verschijnen als navigatie-items op de gildeportaalpagina. Bezoekers kunnen tussen tabs schakelen om verschillende sets modules te bekijken. Herschik tabs met de pijlknoppen; het eerste tabblad is de standaardweergave.',
+	'ACP_PORTAL_MODULES_EXPLAIN'     => 'Modules zijn de inhoudsblokken op elk portaaltab. Gebruik de kolom- en tabdropdowns om een module te verplaatsen, of de pijlen om binnen een kolom te herordenen. Uitgeschakelde modules behouden hun instellingen maar zijn verborgen voor bezoekers.',
+	'ACP_PORTAL_ADD_MODULE_EXPLAIN'  => 'Voeg een nieuw inhoudsblok toe aan het portaal. Kies het moduletype, in welke kolom het verschijnt en bij welk tabblad het hoort.',
 	'ACP_PORTAL_MODULES'             => 'Portaalmodules',
 	'ACP_PORTAL_MODULE_NAME'         => 'Module',
 	'ACP_PORTAL_COLUMN'              => 'Kolom',

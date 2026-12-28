@@ -199,7 +199,6 @@ services:
             - '@avathar.bbguild.game_registry'
             - '@dispatcher'
             - '@avathar.bbguild.portal.modules.database_handler'
-            - '@avathar.bbguild.admin.portal'
             - '@avathar.bbguild.asset_url_resolver'
             - '%avathar.bbguild.tables.bb_games%'
             - '%avathar.bbguild.tables.bb_logs%'

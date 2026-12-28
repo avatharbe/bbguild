@@ -42,8 +42,13 @@ $lang = array_merge($lang, [
 	'STAT_NO_DATA'                   => 'No data yet.',
 
 	// ACP portal management
-	'ACP_PORTAL_EXPLAIN'             => 'Manage portal modules for each guild. Add, remove, reorder, and enable/disable blocks.',
+	'ACP_PORTAL_EXPLAIN'             => 'Manage portal tabs and modules for each guild. Tabs organize modules into separate pages on the guild portal. Modules are the content blocks displayed within each tab.',
 	'ACP_PORTAL_SELECT_GUILD'        => 'Select Guild',
+	'ACP_PORTAL_SELECT_GUILD_EXPLAIN' => 'Choose which guild\'s portal layout to manage. Each guild has its own independent set of tabs and modules.',
+	'ACP_PORTAL_SELECT_GUILD_PROMPT' => '-- Select a guild --',
+	'ACP_PORTAL_TABS_EXPLAIN'        => 'Tabs appear as navigation items on the guild portal page. Visitors can switch between tabs to see different sets of modules. Reorder tabs with the arrow buttons; the first tab is the default view.',
+	'ACP_PORTAL_MODULES_EXPLAIN'     => 'Modules are the content blocks shown on each portal tab. Use the column and tab dropdowns to move a module, or the arrows to reorder within a column. Disabled modules retain their settings but are hidden from visitors.',
+	'ACP_PORTAL_ADD_MODULE_EXPLAIN'  => 'Add a new content block to the portal. Choose the module type, which column it appears in, and which tab it belongs to.',
 	'ACP_PORTAL_MODULES'             => 'Portal Modules',
 	'ACP_PORTAL_MODULE_NAME'         => 'Module',
 	'ACP_PORTAL_COLUMN'              => 'Column',

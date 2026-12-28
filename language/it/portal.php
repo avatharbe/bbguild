@@ -41,8 +41,13 @@ $lang = array_merge($lang, [
 	'STAT_NO_DATA'                   => 'Ancora nessun dato.',
 
 	// ACP portal management
-	'ACP_PORTAL_EXPLAIN'             => 'Gestisci i moduli del portale per ogni gilda. Aggiungi, rimuovi, riordina e attiva/disattiva i blocchi.',
+	'ACP_PORTAL_EXPLAIN'             => 'Gestisci le schede e i moduli del portale per ogni gilda. Le schede organizzano i moduli in pagine separate nel portale della gilda. I moduli sono i blocchi di contenuto visualizzati in ogni scheda.',
 	'ACP_PORTAL_SELECT_GUILD'        => 'Seleziona gilda',
+	'ACP_PORTAL_SELECT_GUILD_EXPLAIN' => 'Scegli la gilda di cui vuoi gestire il layout del portale. Ogni gilda ha il proprio set indipendente di schede e moduli.',
+	'ACP_PORTAL_SELECT_GUILD_PROMPT' => '-- Seleziona una gilda --',
+	'ACP_PORTAL_TABS_EXPLAIN'        => 'Le schede appaiono come elementi di navigazione nella pagina del portale della gilda. I visitatori possono passare da una scheda all\'altra per vedere diversi gruppi di moduli. Riordina le schede con i pulsanti freccia; la prima scheda è la vista predefinita.',
+	'ACP_PORTAL_MODULES_EXPLAIN'     => 'I moduli sono i blocchi di contenuto mostrati su ogni scheda del portale. Usa i menu a tendina di colonna e scheda per spostare un modulo, o le frecce per riordinare all\'interno di una colonna. I moduli disattivati mantengono le loro impostazioni ma sono nascosti ai visitatori.',
+	'ACP_PORTAL_ADD_MODULE_EXPLAIN'  => 'Aggiungi un nuovo blocco di contenuto al portale. Scegli il tipo di modulo, in quale colonna appare e a quale scheda appartiene.',
 	'ACP_PORTAL_MODULES'             => 'Moduli del portale',
 	'ACP_PORTAL_MODULE_NAME'         => 'Modulo',
 	'ACP_PORTAL_COLUMN'              => 'Colonna',

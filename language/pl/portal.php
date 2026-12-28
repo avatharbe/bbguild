@@ -41,8 +41,13 @@ $lang = array_merge($lang, [
 	'STAT_NO_DATA'                   => 'Brak danych.',
 
 	// ACP portal management
-	'ACP_PORTAL_EXPLAIN'             => 'Zarządzaj modułami portalu dla każdej gildii. Dodawaj, usuwaj, zmieniaj kolejność i włączaj/wyłączaj bloki.',
+	'ACP_PORTAL_EXPLAIN'             => 'Zarządzaj zakładkami i modułami portalu dla każdej gildii. Zakładki organizują moduły w oddzielne strony na portalu gildii. Moduły to bloki treści wyświetlane w każdej zakładce.',
 	'ACP_PORTAL_SELECT_GUILD'        => 'Wybierz gildię',
+	'ACP_PORTAL_SELECT_GUILD_EXPLAIN' => 'Wybierz gildię, której układ portalu chcesz zarządzać. Każda gildia ma własny niezależny zestaw zakładek i modułów.',
+	'ACP_PORTAL_SELECT_GUILD_PROMPT' => '-- Wybierz gildię --',
+	'ACP_PORTAL_TABS_EXPLAIN'        => 'Zakładki pojawiają się jako elementy nawigacji na stronie portalu gildii. Odwiedzający mogą przełączać się między zakładkami, aby zobaczyć różne zestawy modułów. Zmieniaj kolejność zakładek za pomocą przycisków ze strzałkami; pierwsza zakładka to widok domyślny.',
+	'ACP_PORTAL_MODULES_EXPLAIN'     => 'Moduły to bloki treści wyświetlane na każdej zakładce portalu. Użyj rozwijanych menu kolumny i zakładki, aby przenieść moduł, lub strzałek, aby zmienić kolejność w kolumnie. Wyłączone moduły zachowują swoje ustawienia, ale są ukryte przed odwiedzającymi.',
+	'ACP_PORTAL_ADD_MODULE_EXPLAIN'  => 'Dodaj nowy blok treści do portalu. Wybierz typ modułu, w której kolumnie ma się pojawić i do której zakładki należy.',
 	'ACP_PORTAL_MODULES'             => 'Moduły portalu',
 	'ACP_PORTAL_MODULE_NAME'         => 'Moduł',
 	'ACP_PORTAL_COLUMN'              => 'Kolumna',
